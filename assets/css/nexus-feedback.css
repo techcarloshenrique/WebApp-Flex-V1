@@ -1,0 +1,129 @@
+/* ==========================================================================
+   LOADING MODERNO E AMIGÁVEL (NEXUS FEEDBACK)
+   ========================================================================== */
+
+/* Barra de progresso fina no topo da janela */
+.nexus-top-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 99999;
+  background: rgba(37, 99, 235, 0.15);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.nexus-top-loader.is-active {
+  opacity: 1;
+}
+
+.nexus-top-loader::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa);
+  animation: nexusSlideBar 1.1s infinite ease-in-out;
+}
+
+@keyframes nexusSlideBar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+/* Overlay centralizado com glassmorphism suave */
+.nexus-loading-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.28);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+.nexus-loading-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nexus-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 240px;
+  max-width: 340px;
+  padding: 24px 28px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.18);
+  transform: translateY(6px) scale(0.98);
+  transition: transform 0.22s ease;
+}
+
+.nexus-loading-backdrop.is-visible .nexus-loading-card {
+  transform: translateY(0) scale(1);
+}
+
+/* Anel duplo moderno */
+.nexus-modern-spinner {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.nexus-modern-spinner::before,
+.nexus-modern-spinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+
+.nexus-modern-spinner::before {
+  border-top-color: #2563eb;
+  border-right-color: #2563eb;
+  animation: nexusSpin 0.85s linear infinite;
+}
+
+.nexus-modern-spinner::after {
+  inset: 6px;
+  border-bottom-color: #93c5fd;
+  border-left-color: #93c5fd;
+  animation: nexusSpinReverse 1.2s linear infinite;
+}
+
+@keyframes nexusSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes nexusSpinReverse {
+  to { transform: rotate(-360deg); }
+}
+
+.nexus-loading-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: center;
+  margin: 0;
+}
+
+.nexus-loading-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  text-align: center;
+  margin: -8px 0 0 0;
+}

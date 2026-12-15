@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModuloCatalogo nome="Acadêmico - Alunos">
+  <Entidades>
+    <Entidade id="alunos" label="Estudantes / Alunos" tabela="alunos" chavePrimaria="id" campoBuscaPrincipal="nome">
+      <SelectJoin>*,formas_contato(*),enturmacao(*),transferencias(*),alunos_enderecos(id,tipo,principal,enderecos(*))</SelectJoin>
+      <Permissoes>
+        <Regra acao="excluir" condicao="!temFilhos('enturmacao') &amp;&amp; !temFilhos('transferencias')" />
+      </Permissoes>
+      <Colunas>
+        <Coluna id="matricula" label="Matrícula" tipo="string" skeleton="short" fixa="true" reportKey="true" />
+        <Coluna id="nome" label="Nome Completo" tipo="string" skeleton="text" fixa="true" reportKey="true" />
+        <Coluna id="cpf" label="CPF" tipo="string" skeleton="short" mascara="cpf" validacao="cpf" visivel="true" reportKey="true" />
+        <Coluna id="data_nascimento" label="Data de Nascimento" tipo="date" validacao="data_passada" reportKey="true" />
+        <Coluna id="sexo" label="Sexo" tipo="string" reportKey="true" filtravel="true" opcoes="Masculino,Feminino,Não informado" />
+        <Coluna id="raca_etnia" label="Raça / Cor" tipo="string" reportKey="true" filtravel="true" opcoes="Branca,Preta,Parda,Amarela,Indígena,Não declarada" />
+        <Coluna id="filiacao1" label="Filiação 1" tipo="string" reportKey="true" />
+        <Coluna id="filiacao2" label="Filiação 2" tipo="string" reportKey="true" />
+        <Coluna id="curso" label="Curso" tipo="string" relacao="enturmacao" relacaoFiltro="status:ativo" visivel="false" reportKey="true" filtravel="true" filtroTipo="text" />
+        <Coluna id="serie" label="Série" tipo="string" relacao="enturmacao" relacaoFiltro="status:ativo" visivel="true" reportKey="true" filtravel="true" opcoes="INFANTIL IV,INFANTIL V,1º ANO,2º ANO,3º ANO,4º ANO,5º ANO" />
+        <Coluna id="turma" label="Turma" tipo="string" relacao="enturmacao" relacaoFiltro="status:ativo" visivel="true" reportKey="true" filtravel="true" opcoes="A,B,C,D" />
+        <Coluna id="turno" label="Turno" tipo="string" relacao="enturmacao" relacaoFiltro="status:ativo" skeleton="short" visivel="true" reportKey="true" filtravel="true" opcoes="Manhã,Tarde,Noite,Integral" />
+        <Coluna id="data_matricula" label="Data Matrícula" tipo="date" relacao="enturmacao" relacaoFiltro="status:ativo" visivel="false" reportKey="true" />
+        <Coluna id="status" label="Status" tipo="badge" skeleton="badge" visivel="true" somenteLeitura="true" reportKey="true" filtravel="true" opcoes="ativo,inativo,transferido">
+          <Calcular><![CDATA[
+            existe($registro.transferencias, 'tipo', 'Saída') ? 'transferido' : (existe($registro.enturmacao, 'ano_vigencia', $anoAtual) ? 'ativo' : 'inativo')
+          ]]></Calcular>
+        </Coluna>
+        <Coluna id="contato_principal" label="Contato Principal" tipo="string" campoDestino="contato" relacao="formas_contato" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_logradouro" label="Logradouro (Principal)" tipo="string" campoDestino="logradouro" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_numero" label="Número (Principal)" tipo="string" campoDestino="numero" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_bairro" label="Bairro (Principal)" tipo="string" campoDestino="bairro" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_cidade" label="Cidade (Principal)" tipo="string" campoDestino="cidade" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_uf" label="UF (Principal)" tipo="string" campoDestino="uf" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_cep" label="CEP (Principal)" tipo="string" campoDestino="cep" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+        <Coluna id="endereco_zona" label="Zona (Principal)" tipo="string" campoDestino="zona" relacao="alunos_enderecos.enderecos" relacaoFiltro="principal:true" visivel="false" reportKey="true" />
+      </Colunas>
+    </Entidade>
+
+    <Entidade id="alunos_enderecos" label="Endereços do Aluno" tabela="alunos_enderecos" chavePrimaria="id" chaveEstrangeira="aluno_id" campoBuscaPrincipal="tipo" aoSalvar="alunos">
+      <SelectJoin>*,aluno_id, enderecos(*)</SelectJoin>
+      <Colunas>
+        <Coluna id="tipo" label="Tipo de Vínculo" tipo="string" fixa="true" visivel="true" filtravel="true" opcoes="Residencial,Responsável 1,Responsável 2,Outro" valorPadrao="Residencial" />
+        <Coluna id="logradouro" label="Logradouro" tipo="string" fixa="true" visivel="true" relacao="enderecos" />
+        <Coluna id="numero" label="Número" tipo="string" visivel="true" relacao="enderecos" />
+        <Coluna id="bairro" label="Bairro" tipo="string" fixa="true" visivel="true" relacao="enderecos" />
+        <Coluna id="cidade" label="Cidade" tipo="string" fixa="true" visivel="true" relacao="enderecos" />
+        <Coluna id="uf" label="UF" tipo="string" mascara="uf" visivel="false" relacao="enderecos" />
+        <Coluna id="cep" label="CEP" tipo="string" mascara="cep" validacao="cep" visivel="false" relacao="enderecos" />
+        <Coluna id="zona" label="Zona" tipo="string" opcoes="Urbana,Rural" visivel="false" relacao="enderecos" />
+        <Coluna id="principal" label="Principal" tipo="boolean" visivel="true" filtravel="true" filtroTipo="boolean" />
+      </Colunas>
+    </Entidade>
+
+    <Entidade id="enturmacao" label="Enturmação" tabela="enturmacao" chavePrimaria="id" chaveEstrangeira="aluno_id" campoBuscaPrincipal="curso" aoSalvar="alunos">
+      <Permissoes>
+        <Regra acao="incluir,editar,excluir" condicao="!$pai || lower(extrair($pai, 'alunos', 'status')) !== 'transferido'" />
+      </Permissoes>
+      <Sincronia tabelaDestino="alunos" chaveDestino="id" campoOrigemChave="aluno_id" condicaoCampo="status" condicaoValor="ativo" camposMapeados="serie,turma,turno" />
+      <Colunas>
+        <Coluna id="ano_vigencia" label="Ano Vigência" tipo="number" fixa="true" visivel="true" reportKey="true" filtravel="true" filtroTipo="text" valorPadrao="$anoAtual" />
+        <Coluna id="curso" label="Curso / Modalidade" tipo="string" fixa="true" valorPadrao="Padrão" visivel="true" reportKey="true" filtravel="true" filtroTipo="text" />
+        <Coluna id="serie" label="Série / Ano" tipo="text" fixa="true" visivel="true" reportKey="true" filtravel="true" dominioGrupo="SERIE" />
+        <Coluna id="turma" label="Turma" tipo="text" fixa="true" visivel="true" reportKey="true" filtravel="true" dominioGrupo="TURMA" />
+        <Coluna id="turno" label="Turno" tipo="text" fixa="true" skeleton="short" visivel="true" reportKey="true" filtravel="true" dominioGrupo="TURNO" />
+        <Coluna id="data_matricula" label="Data Matrícula" tipo="date" visivel="true" reportKey="true" valorPadrao="$hoje" />
+        <Coluna id="observacoes" label="Observações" tipo="string" visivel="false" />
+      </Colunas>
+    </Entidade>
+    <Entidade id="formas_contato" label="Formas de Contato" tabela="formas_contato" chavePrimaria="id" chaveEstrangeira="aluno_id" relacaoAluno="formas_contato" campoBuscaPrincipal="contato" aoSalvar="alunos">
+      <Colunas>
+        <Coluna id="tipo_contato" label="Tipo de Contato" tipo="badge" fixa="true" visivel="true" reportKey="true" filtravel="true" opcoes="WhatsApp,Telefone,E-mail,Recado" valorPadrao="WhatsApp" />
+        <Coluna id="contato" label="Contato / Número / E-mail" tipo="string" fixa="true" visivel="true" reportKey="true">
+          <MascaraCondicional campo="tipo_contato">
+            <Caso valor="WhatsApp" mascara="telefone" />
+            <Caso valor="Telefone" mascara="telefone" />
+            <Caso valor="E-mail" mascara="" />
+          </MascaraCondicional>
+        </Coluna>
+        <Coluna id="responsavel" label="Responsável / Observação" tipo="string" visivel="true" reportKey="true" />
+        <Coluna id="principal" label="Principal" tipo="boolean" visivel="true" reportKey="true" filtravel="true" filtroTipo="boolean" />
+      </Colunas>
+    </Entidade>
+
+    <Entidade id="transferencias" label="Transferências" tabela="transferencias" chavePrimaria="id" chaveEstrangeira="id_aluno" campoBuscaPrincipal="escola_destino" aoSalvar="alunos">
+      <Colunas>
+        <Coluna id="data" label="Data" tipo="date" fixa="true" visivel="true" reportKey="true" valorPadrao="$hoje" />
+        <Coluna id="tipo" label="Tipo" tipo="badge" fixa="true" visivel="true" reportKey="true" filtravel="true" opcoes="Saída,Entrada" valorPadrao="Saída" />
+        <Coluna id="escola_destino" label="Escola Destino / Origem" tipo="string" fixa="true" visivel="true" reportKey="true" />
+        <Coluna id="codigo_inep_destino" label="INEP Escola" tipo="string" visivel="false" reportKey="true" />
+        <Coluna id="cidade_uf_destino" label="Cidade / UF" tipo="string" visivel="true" reportKey="true" />
+        <Coluna id="motivo" label="Motivo" tipo="string" visivel="true" reportKey="true" opcoes="Mudança de Domicílio,Solicitação do Responsável,Concluinte,Remanejamento,Outro" />
+        <Coluna id="responsavel_solicitante" label="Solicitante" tipo="string" visivel="false" reportKey="true" />
+        <Coluna id="observacoes" label="Observações" tipo="string" visivel="false" />
+      </Colunas>
+    </Entidade>
+  </Entidades>
+
+  <!-- 1. Tela Principal (Esquerda) -->
+  <Tela id="alunos" entidade="alunos" loteRenderizacao="50" titulo="Cadastro de Alunos" tabela="alunos" chavePrimaria="id" proporcao="100%" carregamento="sob-demanda" comportamento="lista" modoModal="fullscreen" filtros="true" filtrosAberto="false" modo="lista">
+    <ContextMenu alvo="linha" tituloCampo="nome">
+      <Acao id="editar" label="Editar Aluno" atalho="Duplo Clique" />
+      <Acao id="duplicar" label="Duplicar Cadastro" />
+      <Separador />
+      <Acao id="excluir" label="Excluir Aluno" variante="danger" />
+    </ContextMenu>
+  </Tela>
+
+  <!-- 2. Painel Direito Superior (Dividido na horizontal com Alunos) -->
+  <Tela id="enturmacao" entidade="enturmacao" titulo="Enturmação / Matrícula" mestre="alunos" acoplamento="split-horizontal" proporcao="50%" tabela="enturmacao" chavePrimaria="id" chaveEstrangeira="aluno_id" carregamento="imediato" filtros="true" modo="lista" />
+  
+  <!-- 3. Painel Direito Inferior (Dividido na vertical com Enturmação) -->
+  <Tela id="aluno-enderecos" entidade="alunos_enderecos" mestre="enturmacao" acoplamento="split-vertical" proporcao="50%" titulo="Endereços" tabela="alunos_enderecos" chavePrimaria="id" chaveEstrangeira="aluno_id" carregamento="imediato" filtros="true" modo="lista" />
+  <Tela id="aluno-contatos" entidade="formas_contato" mestre="aluno-enderecos" acoplamento="tabs" proporcao="33%" titulo="Contatos" tabela="formas_contato" chavePrimaria="id" chaveEstrangeira="aluno_id" carregamento="imediato" filtros="true" modo="lista" />
+
+  <!-- 4. Aba acoplada ao painel principal (deve vir por último para não quebrar o split) -->
+  <Tela id="aluno-ocorrencias" entidade="ocorrencias" mestre="alunos" acoplamento="drawer" titulo="Ocorrências" tabela="ocorrencias" chavePrimaria="id" chaveEstrangeira="aluno_id" carregamento="imediato" filtros="true" modo="lista" />
+
+</ModuloCatalogo>

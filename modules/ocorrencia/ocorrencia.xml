@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModuloCatalogo nome="Acadêmico - Ocorrências">
+  <Entidades>
+    <Entidade id="ocorrencias" label="Ocorrências" tabela="ocorrencias" chavePrimaria="id" chaveEstrangeira="aluno_id" campoBuscaPrincipal="descricao">
+      <SelectJoin>*,alunos(id,matricula,nome,enturmacao(*))</SelectJoin>
+      <Colunas>
+        <Coluna id="aluno_id" label="Aluno Principal" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" lookupColunas="matricula,nome,serie,turma" fixa="true" visivel="false" valorPadrao="$instancia.alunos.id" />
+        <Coluna id="aluno_nome" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" label="Aluno Principal" relacao="alunos" campoDestino="nome" skeleton="text" visivel="true" filtravel="true" filtroTipo="text" largura="220px" />
+
+        <Coluna id="aluno_turma" label="Série / Turma" tipo="string" visivel="true" somenteLeitura="true" largura="130px">
+          <Calcular><![CDATA[
+            ($registro.alunos && Array.isArray($registro.alunos.enturmacao) && $registro.alunos.enturmacao.length > 0)
+              ? ($registro.alunos.enturmacao[0].serie + ' - ' + $registro.alunos.enturmacao[0].turma)
+              : '-'
+          ]]></Calcular>
+        </Coluna>
+        <Coluna id="alunos_envolvidos" label="Alunos Envolvidos" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" lookupColunas="matricula,nome,serie,turma" lookupMultiplo="true" lookupMaxVisivel="1" visivel="true" />
+        <Coluna id="data_ocorrencia" label="Data" tipo="date" fixa="true" skeleton="short" visivel="true" filtravel="true" valorPadrao="$hoje" largura="110px" />
+        <Coluna id="hora_ocorrencia" label="Hora" tipo="time" fixa="true" skeleton="short" visivel="true" largura="90px" />
+        <Coluna id="tipo" label="Tipo de Ocorrência" tipo="string" fixa="true" skeleton="short" visivel="true" filtravel="true" dominioGrupo="TIPO_OCORRENCIA" opcoes="Indisciplina,Atraso,Falta de Material,Conflito entre Alunos,Elogio / Mérito,Atendimento aos Pais,Outros" />
+        <Coluna id="gravidade" label="Gravidade" tipo="badge" fixa="true" skeleton="badge" visivel="true" filtravel="true" opcoes="Leve,Média,Grave" valorPadrao="Leve" />
+        <Coluna id="status" label="Status" tipo="badge" fixa="true" skeleton="badge" visivel="true" filtravel="true" opcoes="aberta,em_acompanhamento,resolvida" valorPadrao="aberta" />
+        <Coluna id="descricao" label="Descrição da Ocorrência" tipo="textarea" fixa="true" visivel="true" />
+        <Coluna id="providencias" label="Providências Tomadas" tipo="textarea" visivel="false" />
+        <Coluna id="registrado_por" label="Registrado Por" tipo="string" somenteLeitura="true" visivel="true" largura="140px" />
+      </Colunas>
+    </Entidade>
+  </Entidades>
+
+  <Tela id="ocorrencias" entidade="ocorrencias" titulo="Registro de Ocorrências" carregamento="imediato" comportamento="modal" filtros="true" filtrosAberto="false" modo="lista">
+    <ContextMenu alvo="linha" tituloCampo="tipo">
+      <Acao id="editar" label="Editar Ocorrência" atalho="Duplo Clique" />
+      <Acao id="duplicar" label="Duplicar Registro" />
+      <Separador />
+      <Acao id="excluir" label="Excluir Ocorrência" variante="danger" />
+    </ContextMenu>
+  </Tela>
+
+  <Tela id="ocorrencias_detalhe" entidade="ocorrencias" mestre="ocorrencias" acoplamento="drawer" proporcao="62%" titulo="Relato e Providências" toolbar="false" somenteLeitura="true" campos="alunos_envolvidos,descricao,providencias" modo="formulario" />
+</ModuloCatalogo>

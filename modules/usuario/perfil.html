@@ -1,0 +1,68 @@
+<section class="nexus-perfil-layout">
+  <!-- Card Esquerdo: Avatar e Resumo -->
+  <aside class="nexus-perfil-card nexus-perfil-aside">
+    <div class="nexus-perfil-avatar-wrap">
+      <img
+        data-bind-src="foto"
+        data-fallback-src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%2394a3b8'><path d='M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z'/></svg>"
+        alt="Foto de Perfil"
+        class="nexus-perfil-avatar"
+      />
+    </div>
+
+    <h3 data-bind-text="nome" class="nexus-perfil-nome">{{nome}}</h3>
+    <span data-bind-text="nivel_acesso" class="nexus-pill nexus-pill--active">{{nivel_acesso}}</span>
+
+    <div class="nexus-perfil-foto-acoes">
+      <label class="nexus-btn nexus-btn-secondary">
+        Escolher Foto
+        <input type="file" accept="image/*" data-upload-target="foto" hidden />
+      </label>
+      <button type="button" data-action="remover_foto" class="nexus-btn nexus-btn-danger">
+        Remover
+      </button>
+    </div>
+
+    <div class="nexus-perfil-meta">
+      <div><strong>Login:</strong> <span data-bind-text="login">{{login}}</span></div>
+      <div><strong>Status:</strong> <span data-bind-text="status">{{status}}</span></div>
+      <div><strong>Cargo:</strong> <span data-bind-text="cargo">{{cargo}}</span></div>
+    </div>
+  </aside>
+
+  <!-- Card Direito: Formulário de Dados e Senha -->
+  <div class="nexus-perfil-card nexus-perfil-main">
+    <h4 class="nexus-perfil-section-title">Dados Pessoais</h4>
+    <div class="nexus-form-grid">
+      <label class="nexus-field">
+        <span>Login (não editável)</span>
+        <input type="text" data-bind="login" class="nexus-input" readonly />
+      </label>
+      <label class="nexus-field">
+        <span>Nome Completo *</span>
+        <input type="text" data-bind="nome" class="nexus-input" required />
+      </label>
+      <label class="nexus-field">
+        <span>Cargo / Função</span>
+        <input type="text" data-bind="cargo" class="nexus-input" />
+      </label>
+    </div>
+
+    <h4 class="nexus-perfil-section-title" style="margin-top: 24px;">Alterar Senha (opcional)</h4>
+    <div class="nexus-form-grid">
+      <label class="nexus-field">
+        <span>Nova Senha</span>
+        <input type="password" data-bind="nova_senha" class="nexus-input" placeholder="Deixe em branco para manter" autocomplete="new-password" />
+      </label>
+      <label class="nexus-field">
+        <span>Confirmar Nova Senha</span>
+        <input type="password" data-bind="confirmar_senha" class="nexus-input" placeholder="Repita a nova senha" autocomplete="new-password" />
+      </label>
+    </div>
+
+    <footer class="nexus-perfil-footer">
+      <button type="button" data-action="restaurar" class="nexus-btn nexus-btn-secondary">Restaurar Dados</button>
+      <button type="button" data-action="salvar" class="nexus-btn nexus-btn-primary">Salvar Alterações</button>
+    </footer>
+  </div>
+</section>

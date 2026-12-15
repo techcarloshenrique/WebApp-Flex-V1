@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Nexus ERP - FilterBar Styles (nexus-filterbar.css)
+   ========================================================================== */
+
+.nexus-filterbar {
+  display: flex !important;
+  align-items: center !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 1px  !important;
+  padding: 1px !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+  background: var(--erp-surface-alt, #f8fafc) !important;
+  border: 1px solid var(--erp-border, #cbd5e1) !important;
+  border-radius: 0px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  max-height: 260px;
+  opacity: 1;
+  transform: translateY(0);
+  flex-shrink: 0;
+  z-index: 2;
+}
+.nexus-filterbar.is-collapsed {
+  max-height: 0 !important;
+  opacity: 0 !important;
+  transform: translateY(-6px);
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-width: 0 !important;
+  pointer-events: none;
+}
+
+.nexus-fb__scroll-shell {
+  display: flex;
+  align-items: center;
+  gap: 0px;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.nexus-fb__fields {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.nexus-fb__fields::-webkit-scrollbar {
+  display: none;
+}
+
+.nexus-fb__fields > * {
+  flex-shrink: 0;
+}
+
+.nexus-fb__fields.is-dragging {
+  cursor: grabbing !important;
+  scroll-behavior: auto !important;
+}
+
+.nexus-fb__fields.is-dragging select,
+.nexus-fb__fields.is-dragging input {
+  pointer-events: none;
+}
+
+.nexus-fb__item {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nexus-fb__select,
+.nexus-fb__input {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  color: var(--erp-text, #1e293b);
+  background-color: var(--erp-surface, #ffffff);
+  border: 1px solid var(--erp-border, #cbd5e1);
+  border-radius: 4px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.nexus-fb__select {
+  padding-right: 26px;
+  cursor: pointer;
+}
+
+.nexus-fb__input {
+  width: 145px;
+}
+
+.nexus-fb__select:focus,
+.nexus-fb__input:focus {
+  border-color: var(--erp-primary, #2563eb);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+
+.nexus-fb__select.is-filtered,
+.nexus-fb__input.is-filtered {
+  border-color: var(--erp-primary, #2563eb);
+  background-color: rgba(37, 99, 235, 0.06);
+  color: var(--erp-primary, #1d4ed8);
+  font-weight: 500;
+}
+
+.nexus-fb__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  color: var(--erp-text, #1e293b);
+  background: var(--erp-surface, #ffffff);
+  border: 1px solid var(--erp-border, #cbd5e1);
+  border-radius: 4px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.nexus-fb__switch.is-filtered {
+  border-color: var(--erp-primary, #2563eb);
+  background-color: rgba(37, 99, 235, 0.06);
+  color: var(--erp-primary, #1d4ed8);
+  font-weight: 500;
+}
+
+.nexus-fb__nav-btn {
+  width: 22px;
+  height: 30px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--erp-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nexus-fb__nav-btn:hover {
+  color: var(--erp-primary, #2563eb);
+}
+
+.nexus-fb__nav-btn.is-hidden {
+  display: none !important;
+}
+
+/* Container e botão de limpar totalmente transparentes (sem quadrado branco) */
+.nexus-fb__actions-right {
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 0 !important;
+  margin-left: 6px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.nexus-fb__clear {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--erp-surface, #ffffff) !important;
+  border: 1px solid var(--erp-border, #cbd5e1) !important;
+  box-shadow: none !important;
+  border-radius: 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--erp-muted, #475569) !important;
+  cursor: pointer;
+  flex-shrink: 0 !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nexus-fb__clear:disabled {
+  background: var(--erp-surface, #ffffff) !important;
+  opacity: 0.5 !important;
+  cursor: not-allowed;
+}
+
+.nexus-fb__clear:not(:disabled):hover {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.nexus-fb__clear.has-active {
+  background: var(--erp-surface, #ffffff) !important;
+  color: var(--erp-danger, #dc2626) !important;
+  opacity: 1 !important;
+}
+
+/* Tema Escuro */
+[data-theme="dark"] .nexus-fb__clear,
+[data-theme="dark"] .nexus-fb__clear:disabled,
+[data-theme="dark"] .nexus-fb__clear.has-active {
+  background: var(--erp-surface, #0f172a) !important;
+  border-color: var(--erp-border, #334155) !important;
+}
+
+
+.nexus-fb__clear svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  display: block !important;
+}
+
+.nexus-filterbar:not(.is-loading) .nexus-fb__skeleton-group {
+  display: none !important;
+}
+
+/* Tema Escuro */
+[data-theme="dark"] .nexus-filterbar {
+  background: var(--erp-surface-alt, #1e293b) !important;
+  border-color: var(--erp-border, #334155) !important;
+}
+
+[data-theme="dark"] .nexus-fb__select,
+[data-theme="dark"] .nexus-fb__input,
+[data-theme="dark"] .nexus-fb__switch {
+  background-color: var(--erp-surface, #0f172a);
+  border-color: var(--erp-border, #334155);
+  color: var(--erp-text, #f1f5f9);
+}
+/* Permite que a badge apareça no canto do botão sem ser cortada */
+.nexus-tb__btn[data-action="filtrar"] {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.nexus-tb__btn[data-action="filtrar"] .nexus-tb__badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 17px !important;
+  height: 17px !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  color: #ffffff !important;
+  background-color: var(--erp-primary, #2563eb) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 0 2px var(--erp-surface, #ffffff) !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+}
+
+.nexus-tb__btn[data-action="filtrar"] .nexus-tb__badge[hidden] {
+  display: none !important;
+}
+.nexus-tb__scroller {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+.nexus-tree-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nexus-pane-filterbar {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  contain: layout inline-size;
+}

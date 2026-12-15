@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModuloCatalogo nome="Administração e Sistema">
+  <Entidades>
+    <Entidade id="usuarios" label="Usuários do Sistema" tabela="usuarios" chavePrimaria="login" campoBuscaPrincipal="nome">
+      <Permissoes>
+        <Regra acao="excluir" condicao="lower($registro.login) !== 'admin'" />
+      </Permissoes>
+      <Colunas>
+        <Coluna id="foto" label="Foto" tipo="imagem" skeleton="short" visivel="true" />
+        <Coluna id="login" label="Login" tipo="string" skeleton="short" fixa="true" />
+        <Coluna id="nome" label="Nome" tipo="string" skeleton="text" fixa="true" reportKey="true" />
+        <Coluna id="cargo" label="Cargo / Função" tipo="string" skeleton="text" visivel="true" reportKey="true" />
+        <Coluna id="nivel_acesso" label="Nível" tipo="badge" skeleton="badge" visivel="true" filtravel="true" opcoes="admin,editor,usuario" valorPadrao="usuario" />
+        <Coluna id="possui_pin" label="PIN" tipo="boolean" skeleton="badge" visivel="true" />
+        <Coluna id="status" label="Status" tipo="badge" skeleton="badge" visivel="true" filtravel="true" opcoes="ativo,inativo" valorPadrao="ativo" />
+      </Colunas>
+    </Entidade>
+  </Entidades>
+  <Tela id="usuarios" entidade="usuarios" titulo="Usuários do Sistema" comportamento="inline" filtros="true" modo="lista" />
+  <Tela id="meu_perfil" entidade="usuarios" titulo="Meu Perfil" modo="template" toolbar="false" templateUrl="modules/usuario/perfil.html" />
+</ModuloCatalogo>
