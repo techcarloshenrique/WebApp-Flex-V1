@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Toolbars sistema="Nexus ERP" versao="1.1">
+
+  <!-- PADRÃO PARA TELAS MODO LISTA (COM CRUD INLINE) -->
+  <Padrao modo="lista" busca="true" placeholder="Filtrar registros... (Alt+F)" densidade="false">
+    <Acao id="novo" />
+    <Acao id="duplicar" exigeRegistro="true" />
+    <Acao id="editar" exigeRegistro="true" />
+    <Acao id="salvar" />
+    <Acao id="cancelar" />
+    <Acao id="excluir" exigeRegistro="true" />
+    <Separador />
+    <Acao id="atualizar" />
+    <Acao id="colunas" />
+  </Padrao>
+
+  <!-- PADRÃO PARA TELAS MODO FORMULÁRIO -->
+  <Padrao modo="formulario" busca="false" densidade="false">
+    <Acao id="novo" />
+    <Acao id="salvar" />
+    <Acao id="excluir" exigeRegistro="true" />
+  </Padrao>
+
+  <!-- PADRÃO PARA TELAS MODO CARDS -->
+  <Padrao modo="cards" busca="false" densidade="false">
+    <Acao id="novo" />
+    <Acao id="atualizar" />
+  </Padrao>
+
+  <!-- CONFIGURAÇÃO ESPECÍFICA: ALUNOS -->
+  <Tela id="alunos" busca="true" placeholder="Buscar aluno por nome, RA ou CPF... (Alt+F)" densidade="true">
+    <Acao id="novo" label="Novo Aluno" />
+    <Acao id="duplicar" label="Duplicar Aluno" exigeRegistro="true" />
+    <Acao id="editar" exigeRegistro="true" />
+    <Acao id="salvar" />
+    <Acao id="cancelar" />
+    <Acao id="excluir" exigeRegistro="true" />
+    <Separador />
+    <Acao id="atualizar" />
+    <Acao id="colunas" />
+    <Separador />
+    <Acao id="imprimir" />
+  </Tela>
+
+</Toolbars>

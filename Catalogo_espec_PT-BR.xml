@@ -1,0 +1,292 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<catalogo>
+  <!--RECURSOS DO TIPO SISTEMA-->
+  <recurso>
+    <chave>motivo_avaria</chave>
+    <nome>Motivo da Avaria</nome>
+    <tabela>motivo_avaria</tabela>
+    <heranca>padrao</heranca>
+      <propriedade>
+      <chave>nome</chave>
+      <nome>Nome</nome>	  
+      <tipo>string</tipo>
+      <tamanho>100</tamanho>
+      <acesso_referencial>visual</acesso_referencial>
+      </propriedade>
+   </recurso>
+   <recurso>
+    <chave>registro_usuario</chave>
+    <nome>Registro de usuário</nome>
+    <tabela>registro_usuario</tabela>
+	<heranca>padrao_log</heranca>
+    <!--<exclusao_antes>excluirDocumento()</exclusao_antes>-->
+    <propriedade>
+      <chave>data</chave>
+      <nome>Data</nome>
+      <coluna>data</coluna>
+      <tipo>date</tipo>
+      <obrigatorio>sim</obrigatorio>
+      <acesso_referencial>normal</acesso_referencial>
+      <default>[@data_atual]</default>
+	  <habilitacao>false</habilitacao>
+    </propriedade>
+	<propriedade>
+      <chave>usuario</chave>
+      <nome>Usuario</nome>
+      <coluna>usuario</coluna>
+      <tipo>int</tipo>
+      <referencia>usuario</referencia>
+      <pesquisa>pesquisarReferencia()</pesquisa>
+    </propriedade>
+	<propriedade>
+      <chave>data_inicial</chave>
+      <nome>Data Inicial</nome>
+      <coluna>data_inicial</coluna>
+      <tipo>date</tipo>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+	<propriedade>
+      <chave>data_final</chave>
+      <nome>Data Final</nome>
+      <coluna>data_final</coluna>
+      <tipo>date</tipo>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+   </recurso>
+   <recurso>
+    <chave>boletim_cobranca_titulo</chave>
+    <nome>Boletim Cobrança - Título</nome>
+    <tabela>boletim_cobranca_titulo</tabela>
+    <heranca>padrao_instancia_item_log</heranca>
+    <propriedades_acessiveis>tit_documento_cli.documento_cliente,tit_documento_cli.documento_cliente.cliente,tit_documento_cli.documento_cliente.cliente.nome_arvore,tit_documento_cli.tipo_cobranca.nome_arvore,tit_documento_cli.documento_cliente.valor_total_doc,tit_documento_cli.vencimento,tit_documento_cli.saldo_titulo,tit_documento_cli.saldo_acrescimo_anterior,tit_documento_cli.documento_cliente.situacao</propriedades_acessiveis>
+    <propriedade>
+      <chave>boletim_cobranca</chave>
+      <nome>Boletim de Cobrança</nome>
+      <coluna>boletim_cobranca</coluna>
+      <tipo>int</tipo>
+      <obrigatorio>sim</obrigatorio>
+      <referencia>boletim_cobranca</referencia>
+    </propriedade>
+    <propriedade>
+      <chave>tit_documento_cli</chave>
+      <nome>Titulo</nome>
+      <coluna>tit_documento_cli</coluna>
+      <tipo>int</tipo>
+      <referencia>tit_documento_cli</referencia>
+      <pesquisa>pesquisarReferencia()</pesquisa>
+      <habilitacao>false</habilitacao>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+    <propriedade>
+      <chave>dinheiro</chave>
+      <nome>Dinheiro</nome>
+      <coluna>dinheiro</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+      <habilitacao>false</habilitacao>
+    </propriedade>
+    <propriedade>
+      <chave>cheque</chave>
+      <nome>Cheque</nome>
+      <tipo>decimal</tipo>
+      <formula>coalesce(soma("valor","boletim_cobranca_cheque","[p:boletim_cobranca_titulo] = [id]"),0)</formula>
+      <apresentacao>9,999,999,999.99</apresentacao>
+    </propriedade>
+    <propriedade>
+      <chave>devolucao</chave>
+      <nome>Devolução</nome>
+      <coluna>devolucao</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+      <habilitacao>false</habilitacao>
+    </propriedade>
+    <propriedade>
+      <chave>pendente</chave>
+      <nome>Pendente</nome>
+      <coluna>pendente</coluna>
+      <tipo>decimal</tipo>
+      <formula>coalesce([p:dinheiro],0)+coalesce([p:cheque],0)-coalesce([p:devolucao],0)</formula>
+      <apresentacao>9,999,999,999.99</apresentacao>
+    </propriedade>
+    <propriedade>
+      <chave>boleto_entregue</chave>
+      <nome>Título Entregue</nome>
+      <coluna>boleto_entregue</coluna>
+      <tipo>boolean</tipo>
+    </propriedade>
+    <propriedade>
+      <chave>reentregar</chave>
+      <nome>Pedido Será Reentregue</nome>
+      <coluna>reentregar</coluna>
+      <tipo>boolean</tipo>
+      <!--<habilitacao>false</habilitacao>-->
+    </propriedade>
+    <propriedade>
+      <chave>observacao</chave>
+      <nome>Observação</nome>
+      <coluna>observacao</coluna>
+      <tipo>string</tipo>
+      <tamanho>220</tamanho>
+      <habilitacao>false</habilitacao>
+    </propriedade>
+    <propriedade>
+      <chave>nome_pessoa_autorizacao</chave>
+      <nome>Nome Pessoa Autorização</nome>
+      <coluna>nome_pessoa_autorizacao</coluna>
+      <tipo>string</tipo>
+      <tamanho>100</tamanho>
+      <habilitacao>false</habilitacao>
+    </propriedade>
+    <propriedade>
+      <chave>nome_pessoa_recebeu_titulo</chave>
+      <nome>Nome Pessoa Recebeu Título</nome>
+      <coluna>nome_pessoa_recebeu_titulo</coluna>
+      <tipo>string</tipo>
+      <tamanho>100</tamanho>
+      <habilitacao>false</habilitacao>
+    </propriedade>
+    <propriedade>
+      <chave>conferencia_dinheiro</chave>
+      <nome>Conferência Dinheiro</nome>
+      <coluna>conferencia_dinheiro</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+    </propriedade>
+    <propriedade>
+      <chave>conferencia_cheque</chave>
+      <nome>Conferência Cheque</nome>
+      <coluna>conferencia_cheque</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+    </propriedade>
+    <propriedade>
+      <chave>conferencia_devolucao</chave>
+      <nome>Conferência Devolução</nome>
+      <coluna>conferencia_devolucao</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+    </propriedade>
+    <propriedade>
+      <chave>conferencia_observacao</chave>
+      <nome>Conferência Observação</nome>
+      <coluna>conferencia_observacao</coluna>
+      <tipo>string</tipo>
+      <tamanho>220</tamanho>
+    </propriedade>
+    <propriedade>
+      <chave>total_conferido</chave>
+      <nome>Total Conferido</nome>
+      <tipo>decimal</tipo>
+      <formula>coalesce([p:conferencia_dinheiro],0)+coalesce([p:conferencia_cheque],0)+coalesce([p:conferencia_devolucao],0)</formula>
+      <apresentacao>9,999,999,999.99</apresentacao>
+    </propriedade>
+    <propriedade>
+      <chave>valor_titulo</chave>
+      <nome>Valor Título</nome>
+      <tipo>decimal</tipo>
+      <!--<formula>soma("[p:valor]","mov_conta_receber","tit_documento_cli = [tit_documento_cli] e (movimento.tipo = 'abatimento' ou movimento.tipo = 'acrescimo' ou movimento.tipo = 'emissao')")</formula>-->
+      <formula>soma("[p:valor]","mov_conta_receber","tit_documento_cli = [tit_documento_cli] e (movimento.tipo = 'acrescimo' ou movimento.tipo = 'emissao')")-soma("[p:valor]","mov_conta_receber","tit_documento_cli = [tit_documento_cli] e movimento.tipo = 'abatimento'")</formula>
+      <apresentacao>9,999,999,999.99</apresentacao>
+    </propriedade>
+    <propriedade>
+      <chave>saldo_comissao</chave>
+      <nome>Saldo Comissão</nome>
+      <tipo>decimal</tipo>
+      <formula>case when [p:reentregar] = 1 then 0 else [p:valor_titulo]-coalesce([p:conferencia_devolucao],0)-coalesce([p:devolucao],0) end</formula>
+      <!--<formula>case when [p:reentregar] = 1 then 0 else [p:tit_documento_cli.valor_titulo]-[p:conferencia_devolucao]+soma("[p:valor]","mov_conta_receber","tit_documento_cli = [tit_documento_cli] e (movimento.tipo = 'abatimento' ou movimento.tipo = 'acrescimo' ou movimento.tipo = 'emissao')") end</formula>-->
+      <!--<formula>case when [p:reentregar] = 1 then 0 else [p:tit_documento_cli.valor_titulo]-coalesce([p:conferencia_devolucao],0)+soma("[p:valor]","mov_conta_receber","tit_documento_cli = [tit_documento_cli] e (movimento.tipo = 'abatimento' ou movimento.tipo = 'acrescimo')") end</formula>-->
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <visivel>nao</visivel>
+    </propriedade>
+    <propriedade>
+      <chave>saldo_final</chave>
+      <nome>Saldo Final</nome>
+      <tipo>decimal</tipo>
+      <!--<formula>case when ([p:tit_documento_cli.saldo_titulo]-[p:total_conferido]) &gt; 0 then [p:tit_documento_cli.saldo_titulo]-[p:total_conferido] else 0 end</formula>-->
+      <formula>coalesce([p:valor_titulo],0)-coalesce([p:total_conferido],0)-coalesce([p:devolucao],0)</formula>
+      <apresentacao>9,999,999,999.99</apresentacao>
+    </propriedade>
+	<propriedade>
+      <chave>valor_agendado</chave>
+      <nome>Valor Agendado</nome>
+      <coluna>valor_agendado</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+    </propriedade>
+	</recurso>
+	<recurso>
+    <chave>contato_tarefa</chave>
+    <nome>Contato Tarefa</nome>
+    <tabela>contato_tarefa</tabela>
+    <heranca>padrao_log</heranca>
+    <insercao_depois>GerarContatoCliente()</insercao_depois>
+    <exclusao_depois>ExluirContatoCliente()</exclusao_depois>
+    <propriedade>
+      <chave>contato</chave>
+      <nome>Contato</nome>
+      <coluna>contato</coluna>
+      <tipo>int</tipo>
+      <referencia>contato</referencia>
+      <habilitacao>false</habilitacao>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+    <propriedade>
+      <chave>data</chave>
+      <nome>Data</nome>
+      <coluna>data</coluna>
+      <tipo>date</tipo>
+      <default>[@data_atual]</default>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+    <propriedade>
+      <chave>responsavel</chave>
+      <nome>Responsável</nome>
+      <coluna>responsavel</coluna>
+      <tipo>int</tipo>
+      <referencia>usuario</referencia>
+      <pesquisa>pesquisarReferencia()</pesquisa>
+      <acesso_referencial>visual</acesso_referencial>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+    <propriedade>
+      <chave>criado_por</chave>
+      <nome>Criado Por</nome>
+      <coluna>criado_por</coluna>
+      <tipo>int</tipo>
+      <habilitacao>false</habilitacao>
+      <referencia>usuario</referencia>
+      <pesquisa>pesquisarReferencia()</pesquisa>
+      <acesso_referencial>visual</acesso_referencial>
+      <default>[@usuario_corrente]</default>
+    </propriedade>
+    <propriedade>
+      <chave>acao</chave>
+      <nome>Ação</nome>
+      <coluna>acao</coluna>
+      <tipo>int</tipo>
+      <referencia>contato_acao</referencia>
+      <pesquisa>pesquisarReferencia()</pesquisa>
+      <obrigatorio>sim</obrigatorio>
+    </propriedade>
+    <propriedade>
+      <chave>descricao</chave>
+      <nome>Descrição</nome>
+      <coluna>descricao</coluna>
+      <tipo>string</tipo>
+    </propriedade>
+	<propriedade>
+      <chave>valor_agendado</chave>
+      <nome>Valor Agendado</nome>
+      <coluna>valor_agendado</coluna>
+      <tipo>decimal</tipo>
+      <apresentacao>9,999,999,999.99</apresentacao>
+      <default>0</default>
+    </propriedade>
+  </recurso>
+</catalogo>

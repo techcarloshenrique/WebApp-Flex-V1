@@ -1,0 +1,15 @@
+
+Atualmente, a visibilidade de abas, botões ou campos costuma ser estática. Permitir expressões declarativas diretamente nas tags de layout evita ter que escrever hooks manuais no AppBootstrap.js.
+• O que mudar: Adicionar suporte aos atributos visivelSe e habilitadoSe nas tags <Tela>, <Aba> e <Coluna>.xml
+<!-- Exemplo: Só exibe a aba de transferência se o aluno não estiver ativo -->
+<Tela id="aluno-transferencias" acoplamento="tabs" visivelSe="status != 'Ativo'" ... />
+Use o código com cuidado.
+• Ganho: Regras de negócio visuais ficam 100% no XML, reavaliadas automaticamente a cada troca de registro mestre.
+
+3. Sistema de Layouts Reutilizáveis e Slots (<Layout> / <Componente>)
+
+Conforme o sistema cresce, estruturas como "Grade Principal + Drawer de Detalhes + Abas Inferiores" começam a se repetir entre módulos (alunos.xml, ocorrencias.xml, etc.).
+• O que mudar: Criar uma tag <TemplateLayout id="padrao-mestre-detalhe"> que define a estrutura visual com <Slot nome="principal" /> e <Slot nome="lateral" />. As telas apenas herdam esse esqueleto.
+• Ganho: Padronização visual absoluta e redução de 40% a 60% na verbosidade dos arquivos XML.
+
+

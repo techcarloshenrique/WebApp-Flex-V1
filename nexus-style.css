@@ -1,0 +1,606 @@
+:root {
+  --erp-bg: #f1f5f9;
+  --erp-surface: #ffffff;
+  --erp-border: #e2e8f0;
+  --erp-text: #0f172a;
+  --erp-text-muted: #64748b;
+  --erp-primary: #2563eb;
+  --erp-primary-soft: #eff6ff;
+  --erp-hover: #f8fafc;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--erp-bg);
+  color: var(--erp-text);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR PADRÃO */
+.nexus-nav-container {
+  width: 250px;
+  background: var(--erp-surface);
+  border-right: 1px solid var(--erp-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: width 0.2s ease;
+}
+
+.nexus-nav-header {
+  height: 60px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--erp-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  color: var(--erp-primary);
+}
+
+#btn-collapse-sidebar {
+  background: var(--erp-hover);
+  border: 1px solid var(--erp-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.nexus-nav-scroll {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.nexus-mod-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--erp-text-muted);
+  font-weight: 700;
+  margin: 10px 8px 6px;
+}
+
+.nexus-nav-sep {
+  height: 1px;
+  background: var(--erp-border);
+  margin: 8px 4px;
+}
+
+.nexus-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--erp-text);
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.nexus-nav-link:hover { background: var(--erp-hover); }
+.nexus-nav-link.is-active {
+  background: var(--erp-primary-soft);
+  color: var(--erp-primary);
+  font-weight: 600;
+}
+
+.nexus-nav-link__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* TAMANHO DOS ÍCONES SVG (CORRIGE ÍCONES GIGANTES) */
+.nexus-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.nexus-nav-icon svg { width: 18px; height: 18px; }
+
+.nexus-nav-badge {
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--erp-primary);
+  color: #ffffff;
+}
+
+.nexus-nav-arrow { font-size: 0.75rem; transition: transform 0.2s; }
+.nexus-nav-item-wrap.is-open > .nexus-nav-link .nexus-nav-arrow { transform: rotate(90deg); }
+
+/* SUBMENUS */
+.nexus-submenu { display: none; padding-left: 16px; margin-top: 2px; }
+.nexus-nav-item-wrap.is-open > .nexus-submenu { display: block; }
+
+.nexus-nav-bottom { padding: 12px; border-top: 1px solid var(--erp-border); }
+
+/* ESTADO SIDEBAR RECOLHIDA (body.sidebar-collapsed) */
+body.sidebar-collapsed .nexus-nav-container { width: 68px; }
+body.sidebar-collapsed .nexus-nav-header span,
+body.sidebar-collapsed .nexus-mod-title,
+body.sidebar-collapsed .nexus-nav-text,
+body.sidebar-collapsed .nexus-nav-badge,
+body.sidebar-collapsed .nexus-nav-arrow,
+body.sidebar-collapsed .nexus-submenu { display: none !important; }
+body.sidebar-collapsed .nexus-nav-link { justify-content: center; }
+
+/* MODO HORIZONTAL (TOPBAR) */
+body.layout-topbar { flex-direction: column; }
+body.layout-topbar .nexus-nav-container {
+  width: 100%;
+  height: 60px;
+  border-right: none;
+  border-bottom: 1px solid var(--erp-border);
+  flex-direction: row;
+  align-items: center;
+  padding: 0 16px;
+  gap: 16px;
+}
+body.layout-topbar #btn-collapse-sidebar,
+body.layout-topbar .nexus-mod-title,
+body.layout-topbar .nexus-nav-sep { display: none; }
+body.layout-topbar .nexus-nav-scroll { display: flex; align-items: center; gap: 8px; padding: 0; overflow: visible; }
+body.layout-topbar .nexus-mod-items { display: flex; align-items: center; gap: 4px; }
+body.layout-topbar .nexus-nav-item-wrap { position: relative; }
+body.layout-topbar .nexus-nav-item-wrap:hover > .nexus-submenu {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 210px;
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+  z-index: 40;
+}
+body.layout-topbar .nexus-nav-bottom { border-top: none; margin-left: auto; padding: 0; }
+
+/* ÁREA PRINCIPAL */
+.nexus-main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.nexus-topbar-header {
+  height: 60px;
+  background: var(--erp-surface);
+  border-bottom: 1px solid var(--erp-border);
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.nexus-topbar-header h1 { font-size: 1.05rem; font-weight: 700; }
+.nexus-topbar-header p { font-size: 0.8rem; color: var(--erp-text-muted); }
+#app-screen-container { padding: 20px 24px; flex: 1; }
+
+/* WORKSPACE E PAINÉIS */
+.nexus-master-pane, .nexus-slaves-pane {
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+.nexus-pane-header, .nexus-slaves-header, .nexus-slave-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+.nexus-slaves-actions { display: flex; align-items: center; gap: 6px; }
+.nexus-btn-pin, .nexus-btn-close-drawer {
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.nexus-btn-pin.is-active { background: var(--erp-primary-soft); border-color: var(--erp-primary); }
+
+/* 4 MODOS DE LAYOUT */
+.nexus-workspace.is-split { display: grid; grid-template-columns: 35% 1fr; gap: 16px; align-items: start; }
+.nexus-workspace.is-split .nexus-btn-close-drawer,
+.nexus-workspace.is-split .nexus-drawer-backdrop,
+.nexus-workspace.is-tabs .nexus-btn-close-drawer,
+.nexus-workspace.is-tabs .nexus-drawer-backdrop { display: none; }
+
+.nexus-workspace.is-tabs { display: flex; flex-direction: column; gap: 16px; }
+
+.nexus-workspace.is-drawer:not(.is-pinned) .nexus-slaves-pane,
+.nexus-workspace.is-pinado:not(.is-pinned) .nexus-slaves-pane {
+  position: fixed;
+  top: 0;
+  right: -75%;
+  width: 70%;
+  max-width: 920px;
+  height: 100vh;
+  border-radius: 0;
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.15);
+  z-index: 50;
+  transition: right 0.25s ease;
+  overflow-y: auto;
+}
+.nexus-workspace.is-drawer.drawer-open:not(.is-pinned) .nexus-slaves-pane,
+.nexus-workspace.is-pinado.drawer-open:not(.is-pinned) .nexus-slaves-pane { right: 0; }
+.nexus-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); z-index: 40; }
+.nexus-workspace.drawer-open:not(.is-pinned) .nexus-drawer-backdrop { display: block; }
+
+.nexus-workspace.is-pinned { display: flex; gap: 16px; align-items: flex-start; }
+.nexus-workspace.is-pinned .nexus-master-pane { flex: 1; min-width: 280px; resize: horizontal; overflow: auto; }
+.nexus-workspace.is-pinned .nexus-slaves-pane { flex: 1; min-width: 320px; position: sticky; top: 20px; }
+
+/* ABAS, TABELAS, FORMULÁRIOS E BOTÕES */
+.nexus-slaves-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--erp-border); margin-bottom: 14px; }
+.nexus-tab-btn { background: none; border: none; padding: 8px 14px; cursor: pointer; font-weight: 600; color: var(--erp-text-muted); border-bottom: 2px solid transparent; }
+.nexus-tab-btn.is-active { color: var(--erp-primary); border-bottom-color: var(--erp-primary); }
+
+.nexus-table-wrap { overflow-x: auto; }
+.nexus-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.nexus-table th, .nexus-table td { padding: 10px 12px; border-bottom: 1px solid var(--erp-border); text-align: left; }
+.nexus-table th { background: var(--erp-hover); color: var(--erp-text-muted); font-weight: 600; }
+.nexus-table tbody tr { cursor: pointer; }
+.nexus-table tbody tr:hover, .nexus-table tbody tr.is-selected { background: var(--erp-primary-soft); }
+
+.nexus-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.nexus-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; margin-top: 8px; }
+.nexus-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 600; color: var(--erp-text-muted); }
+.nexus-input { padding: 8px 10px; border: 1px solid var(--erp-border); border-radius: 6px; font-size: 0.88rem; color: var(--erp-text); background: var(--erp-surface); }
+.nexus-btn { padding: 8px 14px; border-radius: 6px; border: none; font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+.nexus-btn-primary { background: var(--erp-primary); color: #fff; }
+.nexus-btn-secondary { background: var(--erp-primary-soft); color: var(--erp-primary); }
+.nexus-empty-state, .nexus-td-empty { padding: 24px; text-align: center; color: var(--erp-text-muted); }
+/* CONTAINER PRINCIPAL INTEGRADO (SEM GAPS ENTRE PAINÉIS) */
+.nexus-tree-split {
+  display: flex;
+  width: 100%;
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.nexus-tree-split.is-horizontal {
+  flex-direction: row;
+  align-items: stretch;
+}
+
+.nexus-tree-split.is-vertical {
+  flex-direction: column;
+}
+
+/* SPLITS ANINHADOS INTERNOS (FICAM GRUDADOS SEM DUPLA BORDA) */
+.nexus-tree-pane > .nexus-tree-split {
+  border: none;
+  border-radius: 0;
+  height: 100%;
+}
+
+.nexus-tree-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* PAINÉIS DENTRO DO SPLIT PERDEM MARGEM E BORDA DUPLA */
+.nexus-tree-split .nexus-node-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nexus-tree-split .nexus-master-pane {
+  border: none;
+  border-radius: 0;
+  flex: 1;
+  padding: 16px 20px;
+}
+
+/* DIVISÓRIAS GRUDADAS E REDIMENSIONÁVEIS COM ALÇA CENTRAL */
+.nexus-splitter {
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  background: var(--erp-hover);
+  transition: background 0.15s ease;
+}
+
+.nexus-splitter:hover,
+.nexus-splitter.is-dragging {
+  background: var(--erp-primary-soft);
+  border-color: var(--erp-primary);
+}
+
+/* DIVISÓRIA VERTICAL (ENTRE BLOCO SUPERIOR E INFERIOR) */
+.nexus-splitter.is-vertical {
+  height: 8px;
+  min-height: 8px;
+  width: 100%;
+  cursor: row-resize;
+  border-top: 1px solid var(--erp-border);
+  border-bottom: 1px solid var(--erp-border);
+}
+
+.nexus-splitter.is-vertical::after {
+  content: "=";
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--erp-text-muted);
+}
+
+/* DIVISÓRIA HORIZONTAL (ENTRE BLOCO ESQUERDO E DIREITO) */
+
+.nexus-splitter.is-horizontal {
+  width: 8px;
+  min-width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  border-left: 1px solid var(--erp-border);
+  border-right: 1px solid var(--erp-border);
+}
+
+.nexus-splitter.is-horizontal::after {
+  content: "‖";
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--erp-text-muted);
+}
+
+.nexus-splitter:hover::after,
+.nexus-splitter.is-dragging::after {
+  color: var(--erp-primary);
+}
+
+/* ABAS ANINHADAS E GAVETA */
+.nexus-nested-tabs {
+  border-top: 1px solid var(--erp-border);
+  background: var(--erp-surface);
+}
+
+.nexus-nested-tabs .nexus-slaves-tabs {
+  padding: 0 16px;
+  margin-bottom: 0;
+  background: var(--erp-hover);
+}
+
+.nexus-tab-panel { display: none; }
+.nexus-tab-panel.is-active { display: block; }
+
+.nexus-nested-drawer .nexus-slaves-pane {
+  position: fixed;
+  top: 0;
+  right: -75%;
+  width: 65%;
+  max-width: 880px;
+  height: 100vh;
+  border-radius: 0;
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.15);
+  z-index: 50;
+  transition: right 0.25s ease;
+  overflow-y: auto;
+}
+
+.nexus-nested-drawer.drawer-open .nexus-slaves-pane { right: 0; }
+.nexus-nested-drawer.drawer-open .nexus-drawer-backdrop { display: block; }
+.nexus-single-child {
+  margin-top: 16px;
+}
+.nexus-nested-tabs {
+  width: 100%;
+  margin-top: 16px;
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.nexus-nested-tabs .nexus-slaves-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 16px 0;
+  margin-bottom: 0;
+  background: var(--erp-hover);
+  border-bottom: 1px solid var(--erp-border);
+}
+
+.nexus-nested-tabs-body .nexus-master-pane {
+  border: none;
+  border-radius: 0;
+}
+.nexus-nested-tabs.is-fullscreen-tabs {
+  margin-top: 0;
+  min-height: calc(100vh - 104px);
+  display: flex;
+  flex-direction: column;
+}
+
+.nexus-nested-tabs.is-fullscreen-tabs > .nexus-nested-tabs-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.nexus-nested-tabs.is-fullscreen-tabs > .nexus-nested-tabs-body > .nexus-tab-panel.is-active {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+/* TRAVA DE VIEWPORT GLOBAL (ZERO SCROLL NO BODY) */
+html, body {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.nexus-main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nexus-topbar-header {
+  flex-shrink: 0;
+}
+
+/* CONTAINER FIXO DO WORKSPACE */
+#app-screen-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ABAS EM TELA CHEIA TRAVADAS NA ALTURA DISPONÍVEL */
+.nexus-nested-tabs.is-fullscreen-tabs {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.nexus-nested-tabs > .nexus-slaves-tabs {
+  flex-shrink: 0;
+}
+
+.nexus-nested-tabs-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nexus-tab-panel {
+  display: none;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nexus-tab-panel.is-active {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* SPLITS ANINHADOS CONTIDOS NO ESPAÇO PAI */
+.nexus-tree-split {
+  flex: 1;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nexus-tree-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nexus-node-block {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nexus-master-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.nexus-pane-header {
+  flex-shrink: 0;
+}
+
+/* ROLAGEM ISOLADA APENAS DENTRO DO CORPO DE CADA BLOCO */
+.nexus-pane-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+.nexus-tree-split.is-horizontal > .nexus-tree-pane {
+  min-width: 180px;
+}
+
+.nexus-tree-split.is-vertical > .nexus-tree-pane {
+  min-height: 120px;
+}
+/* FOOTER FIXO NA BASE DA ÁREA PRINCIPAL */
+.nexus-app-footer {
+  height: 64px;
+  min-height: 34px;
+  flex-shrink: 0;
+  background: var(--erp-surface);
+  border-top: 1px solid var(--erp-border);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--erp-text-muted);
+  user-select: none;
+}
+
+.nexus-footer-left,
+.nexus-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nexus-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+}

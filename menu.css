@@ -1,0 +1,348 @@
+/* ==========================================================================
+   NEXUS ERP - SIDEBAR & TOPBAR (DARK TEAL / MODERN GLASS)
+   ========================================================================== */
+.nexus-nav-container {
+  width: 256px;
+  margin: 0;
+  height: 100dvh;
+  border-radius: 0;
+  background: #061c22;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.22);
+  color: #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nexus-nav-header {
+  height: 60px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.92rem;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+#btn-collapse-sidebar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #0d2c34;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+#btn-collapse-sidebar:hover {
+  background: #143f4a;
+  color: #ffffff;
+}
+
+/* Campo de Busca no Topo do Menu */
+.nexus-sidebar-search {
+  padding: 4px 12px 12px;
+  flex-shrink: 0;
+}
+
+.nexus-sidebar-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.nexus-sidebar-search-box svg {
+  position: absolute;
+  left: 11px;
+  width: 15px !important;
+  height: 15px !important;
+  max-width: 15px;
+  max-height: 15px;
+  color: #7c9aa2;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.nexus-sidebar-search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  border-radius: 9px;
+  background: #041418;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nexus-sidebar-search-input::placeholder {
+  color: #7c9aa2;
+}
+
+.nexus-sidebar-search-input:focus {
+  border-color: #2dd4bf;
+  box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.15);
+}
+
+.nexus-nav-scroll {
+  flex: 1;
+  padding: 4px 10px 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.nexus-mod-title {
+  display: none;
+}
+
+.nexus-mod-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nexus-nav-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 10px 8px;
+}
+
+.nexus-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #b8cdd3;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.nexus-nav-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.nexus-nav-link.is-active {
+  background: #0f3a44;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nexus-nav-link__left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.nexus-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: #8fb0b8;
+  flex-shrink: 0;
+  transition: color 0.18s ease;
+}
+
+.nexus-nav-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nexus-nav-link:hover .nexus-nav-icon,
+.nexus-nav-link.is-active .nexus-nav-icon {
+  color: #ffffff;
+}
+
+.nexus-nav-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: #14b8a6;
+  color: #041418;
+  flex-shrink: 0;
+}
+
+.nexus-nav-arrow {
+  font-size: 0.72rem;
+  color: #6b8e96;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.nexus-nav-item-wrap.is-open > .nexus-nav-link {
+  color: #ffffff;
+}
+
+.nexus-nav-item-wrap.is-open > .nexus-nav-link .nexus-nav-arrow {
+  transform: rotate(90deg);
+  color: #ffffff;
+}
+
+/* SUBMENUS EM ÁRVORE */
+.nexus-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 3px 0 6px 20px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nexus-nav-item-wrap.is-open > .nexus-submenu {
+  display: flex;
+}
+
+.nexus-submenu .nexus-nav-link {
+  padding: 8px 10px;
+  font-size: 0.83rem;
+}
+
+.nexus-submenu .nexus-nav-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.nexus-submenu .nexus-nav-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* RODAPÉ FIXO (CONFIGURAÇÕES) */
+.nexus-nav-bottom {
+  padding: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+
+/* ESTADO RECOLHIDO (body.sidebar-collapsed) */
+body.sidebar-collapsed .nexus-nav-container {
+  width: 72px;
+}
+
+body.sidebar-collapsed .nexus-nav-header {
+  justify-content: center;
+  padding: 0;
+}
+
+body.sidebar-collapsed .nexus-nav-header span,
+body.sidebar-collapsed .nexus-mod-title,
+body.sidebar-collapsed .nexus-nav-text,
+body.sidebar-collapsed .nexus-nav-badge,
+body.sidebar-collapsed .nexus-nav-arrow,
+body.sidebar-collapsed .nexus-submenu {
+  display: none !important;
+}
+
+body.sidebar-collapsed .nexus-sidebar-search {
+  padding: 4px 10px 12px;
+}
+
+body.sidebar-collapsed .nexus-sidebar-search-input {
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+body.sidebar-collapsed .nexus-sidebar-search-input::placeholder {
+  color: transparent;
+}
+
+body.sidebar-collapsed .nexus-sidebar-search-box svg {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px !important;
+  height: 18px !important;
+  color: #b8cdd3;
+}
+
+body.sidebar-collapsed .nexus-nav-link {
+  justify-content: center;
+  padding: 10px;
+}
+
+/* MODO HORIZONTAL (TOPBAR) */
+body.layout-topbar {
+  flex-direction: column;
+}
+
+body.layout-topbar .nexus-nav-container {
+  width: 100%;
+  height: 60px;
+  border-right: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex-direction: row;
+  align-items: center;
+  padding: 0 16px;
+  gap: 16px;
+  overflow: visible;
+}
+
+body.layout-topbar #btn-collapse-sidebar,
+body.layout-topbar .nexus-sidebar-search,
+body.layout-topbar .nexus-mod-title,
+body.layout-topbar .nexus-nav-sep {
+  display: none;
+}
+
+body.layout-topbar .nexus-nav-scroll {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  overflow: visible;
+}
+
+body.layout-topbar .nexus-mod-items {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+body.layout-topbar .nexus-nav-item-wrap {
+  position: relative;
+}
+
+body.layout-topbar .nexus-nav-item-wrap:hover > .nexus-submenu {
+  display: flex;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 210px;
+  margin: 0;
+  background: #061c22;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+  z-index: 40;
+}
+
+body.layout-topbar .nexus-nav-bottom {
+  border-top: none;
+  background: transparent;
+  margin-left: auto;
+  padding: 0;
+}

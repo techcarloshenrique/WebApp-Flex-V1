@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus ERP - V3.0</title>
+<script>
+  (function () {
+    const NativeResizeObserver = window.ResizeObserver;
+    if (!NativeResizeObserver) return;
+
+    window.ResizeObserver = function (callback) {
+      return new NativeResizeObserver((entries, observer) => {
+        window.requestAnimationFrame(() => {
+          callback(entries, observer);
+        });
+      });
+    };
+    window.ResizeObserver.prototype = NativeResizeObserver.prototype;
+  })();
+</script>
+
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assets/css/nexus-filterbar.css" />
+  <link rel="stylesheet" href="assets/css/nexus-form-modal.css" />
+  <link rel="stylesheet" href="menu.css" />
+</head>
+<body class="layout-sidebar">
+
+  <!-- MENU LATERAL / HORIZONTAL -->
+  <aside class="nexus-nav-container">
+    <div class="nexus-nav-header">
+      <span>Nexus ERP</span>
+      <button type="button" id="btn-collapse-sidebar" title="Recolher menu">☰</button>
+    </div>
+    <nav class="nexus-nav-scroll" id="menu-dinamico"></nav>
+    <div class="nexus-nav-bottom" id="menu-dinamico-bottom"></div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="nexus-main-area">
+    <header class="nexus-topbar-header">
+      <h1 id="tela-titulo">Carregando...</h1>
+      <p id="tela-subtitulo"></p>
+    </header>
+
+    <main id="app-screen-container">
+      <div class="nexus-empty-state">Inicializando sistema...</div>
+    </main>
+
+    <footer class="nexus-app-footer">
+      <div class="nexus-footer-left">
+        <span class="nexus-status-dot"></span>
+        <span>Nexus ERP • Gestão Escolar</span>
+      </div>
+      <div class="nexus-footer-right" id="nexus-footer-info">
+        Conectado • v4.0
+      </div>
+    </footer>
+  </div>
+<script src="js/supabase-js@2.js"></script>
+<script src="core/ui/FeedbackManager.js"></script>
+<script src="core/ui/FilterBarManager.js"></script>
+
+<script src="core/ui/BootFeedback.js"></script>
+<script src="core/ui/PaneLoading.js"></script>
+<script src="DataCatalog.js"></script>
+
+<script src="core/ui/XmlErrorOverlay.js"></script>
+<script src="core/ui/ScreenInlineCrud.js"></script>
+<script src="core/ui/LookupPickerModal.js"></script>
+<script src="core/ui/FieldRendererEngine.js"></script>
+<script src="core/ui/FormModalEngine.js"></script>
+<script src="core/data/SupabaseDataService.js"></script>
+<script src="ToolbarManager.js"></script>
+<script src="ToolbarBridge.js"></script>
+<script src="core/ui/ContextMenuManager.js"></script>
+<script src="core/ui/ContextMenuBridge.js"></script>
+
+<script src="ScreenBuilderEngine.js"></script>
+<script src="js/AppBootstrap.js"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,915 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<servicos xmlns="http://www.w3schools.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.w3schools.com Servicos.xsd">
+   <servico>
+    <nome>Imprimir Pedido de Compra asa branca </nome>
+    <chave>imprimir_pedido_compra_asa</chave>
+    <metodo>VisualizarRelatorio("PedidodecompraAsa","item_pedido_fornecedor('[p:pedido_fornecedor] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-06</data>
+          <descricao>Imprimir Pedido de Compra Asa Branca</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir recibo tesouraria asa</nome>
+    <chave>imprimir_recibo_tesouraria_asa</chave>
+    <metodo>VisualizarRelatorio("Recibotesouraria","item_tesouraria('[p:movimento_tesouraria] = [movimento_tesouraria] and [p:id] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-06</data>
+          <descricao>Imprimir recibo mb tesouraria</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Lancamento Despesa</nome>
+    <chave>imprimir_lancamento_despesa</chave>
+    <metodo>VisualizarRelatorio("LancamentoDespesa","item_documento_for('[p:site] = [site] and [p:documento_fornecedor] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-06</data>
+          <descricao>Imprimir Lacamento de Despesa</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Itens Montagem Carga</nome>
+    <chave>imprimir_itens_montagens_carga</chave>
+    <metodo>VisualizarRelatorio("mont","montagem_carga_romaneio_item('[p:romaneio_orcamento_item]=[id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Sara</nome>
+          <data>2010-09-21</data>
+          <descricao>Visualizar etiqueta</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Atendimento de Requisição Asa</nome>
+    <chave>imrimir_atend_requisicao_asa</chave>
+    <metodo>VisualizarRelatorio("AtendimentoRequisicao","item_req_atendida('[p:atendimento_requisicao] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-21</data>
+          <descricao>Cadastro do serviço no arquivo</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+   <servico>
+    <nome>Imprimir Pedido Asa Branca </nome>
+    <chave>imprimir_pedido_asa</chave>
+    <metodo>VisualizarRelatorio("Pedidovendaasa","itens_pedido_cliente('[p:pedido_cliente] = [id] and [p:situacao.nome] &lt;&gt; 'cancelado'')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Lucas Teófilo</nome>
+          <data>2009-05-08</data>
+          <descricao>Imprimir Pedido Falanga Auto</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Pedido de Compra asa branca </nome>
+    <chave>imprimir_pedido_compra_asa_matricial</chave>
+    <metodo>VisualizarRelatorio("PedidodecompraAsa","item_pedido_fornecedor('[p:pedido_fornecedor] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-06</data>
+          <descricao>Imprimir Pedido de Compra Asa Branca</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Requisição Asa</nome>
+    <chave>imprimir_requisicao_asa</chave>
+    <metodo>VisualizarRelatorio("requisicao","item_requisicao('[p:requisicao] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Camila Cavalcante</nome>
+          <data>2013-06-06</data>
+          <descricao>Cadastro do serviço no arquivo</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Endereco Montagem</nome>
+    <chave>imprimir_endereco_montagem</chave>
+    <metodo>VisualizarRelatorio("EnderecoMontagem","item_montagem_carga('[p:montagem_carga] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Etevaldo Memoria</nome>
+          <data>2016-10-13</data>
+          <descricao>Imprimir Endereco Montagem</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Financeiro Montagem</nome>
+    <chave>imprimir_financeiro_montagem</chave>
+    <metodo>VisualizarRelatorio("FinanceiroMontagem","item_montagem_carga('[p:montagem_carga] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Etevaldo Memoria</nome>
+          <data>2016-10-13</data>
+          <descricao>Imprimir Financeiro Montagem</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Produtos Montagem</nome>
+    <chave>imprimir_produtos_montagem</chave>
+    <metodo>VisualizarRelatorio("ProdutosMontagem","produto_montagem_carga('[p:item_montagem_carga.montagem_carga] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Etevaldo Memoria</nome>
+          <data>2016-10-13</data>
+          <descricao>Imprimir Produtos Montagem</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir compras Funcionarios</nome>
+    <chave>imprimir_compras_funcionarios</chave>
+    <metodo>VisualizarRelatorio("comprasfuncionarios","item_tesouraria('[p:movimento_tesouraria] = [movimento_tesouraria] and [p:id] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-07-06</data>
+          <descricao>Imprimir compras funcionarios</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Pedido Asa Branca S/Visualizar </nome>
+    <chave>imprimir_pedido_asa_sem_v</chave>
+    <metodo>ImprimirRelatorio("Pedidovendaasa","itens_pedido_cliente('[p:pedido_cliente] = [id] and [p:situacao.nome] &lt;&gt; 'cancelado'')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Lucas Teófilo</nome>
+          <data>2009-05-08</data>
+          <descricao>Imprimir Pedido Asa Branca</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Rota Cobranca</nome>
+    <chave>imprimir_rota_cobranca</chave>
+    <metodo>VisualizarRelatorio("Rotacobrador","boletim_cobranca_titulo('[p:boletim_cobranca] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Felipe Moreira</nome>
+          <data>2016-12-06</data>
+          <descricao>Imprimir Pedido de Compra mf</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Rota Cobranca - Rota</nome>
+    <chave>imprimir_rota_cobranca_rota</chave>
+    <metodo>VisualizarRelatorio("RotacobradorRota","boletim_cobranca_titulo('[p:boletim_cobranca] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2017-20-06</data>
+          <descricao>Imprimir Rota Cobranca - Rota</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Remessa Demonstracao</nome>
+    <chave>imprimir_remessa_demonstracao</chave>
+    <metodo>VisualizarRelatorio("RemessaDemonstracao","itens_documento_cliente('[p:documento_cliente] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Etevaldo Memoria</nome>
+          <data>2017-03-07</data>
+          <descricao>Imprimir Remessa para Demonstração</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Venda Industria</nome>
+    <chave>imprimir_venda_industria</chave>
+    <metodo>VisualizarRelatorio("VendaIndustria","itens_documento_cliente('[p:documento_cliente] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Etevaldo Memoria</nome>
+          <data>2017-03-07</data>
+          <descricao>Imprimir Venda Industria</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Apagar Contatos Duplicados - CRM</nome>
+    <chave>apagar_contatos_duplicados_crm</chave>
+    <metodo>executarSP("sp_apagar_contato_duplicado_crm", [p:cliente])</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2017-06-22</data>
+          <descricao>Apagar Contatos Duplicados - CRM</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Nota Promissória</nome>
+    <chave>imprimir_nota_promissória</chave>
+    <metodo>VisualizarRelatorio("NotaPromissoria","tit_documento_cli('[p:documento_cliente] = [id]')")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2017-06-27</data>
+          <descricao>Imprimir Nota Promissória</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Atualizar Crédito do Cliente</nome>
+    <chave>atualizar_credito_cliente</chave>
+    <metodo>executarSP("atualizar_credito_cliente")</metodo>
+    <tipo_servico>workflow</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2017-10-27</data>
+          <descricao>Atualizar Crédito do Cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Gerar Contatos P/Processo</nome>
+    <chave>gerar_contatos_processo</chave>
+    <metodo>executarSP("sp_gerar_programacao_contato_tlmk")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2017-12-15</data>
+          <descricao>Gerar Contatos P/Processo</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Pedido - Web</nome>
+    <chave>imprimir_pedido_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/pedido_cliente/imprimir_pedido.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-03-22</data>
+          <descricao>Visualizar PDF do pedido de venda</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Lançamento Despesa - Web</nome>
+    <chave>imprimir_lancamento_despesa_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/documento_fornecedor/lancamento_despesas.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-03-22</data>
+          <descricao>Visualizar PDF do lançamento de despesas</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Santander - Web</nome>
+    <chave>imprimir_boleto_santander_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_santander.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-06</data>
+          <descricao>Visualizar PDF do boleto santander no faturamento</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Itaú - Web</nome>
+    <chave>imprimir_boleto_itau_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_itau.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-06</data>
+          <descricao>Visualizar PDF do boleto itau no faturamento</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Pedido de Compra - Web</nome>
+    <chave>imprimir_pedido_compra_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/documento_fornecedor/imprimir_pedido_compra.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-20</data>
+          <descricao>Visualizar PDF do pedido de compras</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Abrir Lote - Asa</nome>
+    <chave>abrir_lote_asa</chave>
+    <metodo>executarSP("sp_abrir_lote_asa")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-05</data>
+          <descricao>Abrir Lote - Lote único</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Fechar Lote - Asa</nome>
+    <chave>fechar_lote_asa</chave>
+    <metodo>executarSP("sp_fechar_lote_asa")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-05</data>
+          <descricao>Fechar Lote - Lote único</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Montagem Ajudante - Web</nome>
+    <chave>imprimir_montagem_carga_ajudante_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/montagem_carga/imprimir_montagem_carga_ajudante.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-05-30</data>
+          <descricao>Visualizar PDF do ajudante de montagem de carga</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Montagem Endereço - Web</nome>
+    <chave>imprimir_montagem_carga_endereco_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/montagem_carga/imprimir_montagem_carga_endereco.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-06-01</data>
+          <descricao>Visualizar PDF do endereço da montagem de carga</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Ficha Financeira - Web</nome>
+    <chave>imprimir_ficha_financeira_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/montagem_carga/imprimir_ficha_financeira.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-06-01</data>
+          <descricao>Visualizar PDF da ficha financeira</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Rota Cobrador - Web</nome>
+    <chave>imprimir_rota_cobrador_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/boletim_cobranca/imprimir_rota_cobrador.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-06-28</data>
+          <descricao>Visualizar PDF da rota cobrador</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Santander - Web</nome>
+    <chave>imprimir_boleto_santander_web_titulo</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_santander_titulo.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-07-19</data>
+          <descricao>Visualizar PDF do boleto santander no documento de cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Itaú - Web</nome>
+    <chave>imprimir_boleto_itau_web_titulo</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_itau_titulo.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-04-06</data>
+          <descricao>Visualizar PDF do boleto itau no documento de cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Alterar Meio Pagamento</nome>
+    <chave>alterar_meio_pagamento</chave>
+    <metodo>executarSP("sp_meio_pagamento")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-07-25</data>
+          <descricao>Preencher meio de pagamento pegando o valor do pedido de venda</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Romaneio - Web</nome>
+    <chave>imprimir_romaneio_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/nota_fiscal_eletronica/imprimir_romaneio.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2018-07-31</data>
+          <descricao>Visualizar PDF do romaneio de nota fiscal</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Nota Promissória - Web</nome>
+    <chave>imprimir_nota_promissoria_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/documento_cliente/imprimir_nota_promissoria.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-01-09</data>
+          <descricao>Visualizar PDF da nota promissória</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Check List Retorno Montagem - Web</nome>
+    <chave>imprimir_check_list_retorno_montagem_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/retorno_montagem/imprimir_check_list.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-03-14</data>
+          <descricao>Visualizar PDf do check list do retorno de montagem de carga</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Alterar Centro de Custo</nome>
+    <chave>alterar_centro_custo</chave>
+    <metodo>executarSP("sp_alterar_centro_custo")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-06-12</data>
+          <descricao>Alterar centro de custo para o padrão cadastrado na empresa</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Alterar Montagem Para Faturado</nome>
+    <chave>alterar_montagem_carga_para_faturado</chave>
+    <metodo>executarSP("sp_alterar_montagem_carga_para_faturado")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-07-26</data>
+          <descricao>Alterar montagem de carga para faturado. OBS: No caso da montagem so possuir bonificação</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Sicredi</nome>
+    <chave>imprimir_boleto_sicredi</chave>
+    <metodo>imprimirBoletoSicredi("true")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Johnson Pontes</nome>
+          <data>2019-08-13</data>
+          <descricao></descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Visualizar Boleto Sicredi</nome>
+    <chave>visualizar_boleto_sicredi</chave>
+    <metodo>imprimirBoletoSicredi()</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Johnson Pontes</nome>
+          <data>2019-08-13</data>
+          <descricao></descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Sicredi - Web</nome>
+    <chave>imprimir_boleto_sicredi_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_sicredi.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-09-20</data>
+          <descricao>Visualizar PDF do boleto sicredi no faturamento</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Boleto Sicredi - Web</nome>
+    <chave>imprimir_boleto_sicredi_web_titulo</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/faturamento/imprimir_boleto_sicredi_titulo.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-09-20</data>
+          <descricao>Visualizar PDF do boleto sicredi no documento de cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Alterar Vendedor e Rota Para Principal</nome>
+    <chave>alterar_vendedor_rota_para_principal</chave>
+    <metodo>executarSP("alterar_objeto_vendedor_rota")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>indiferente</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2019-12-04</data>
+          <descricao>Alterar vendedor e rota visita para o principal no objeto_vendedor_rota. Obs: Apenas no documento "Rota". Não funciona no documento "cliente".</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Recibo - Web</nome>
+    <chave>imprimir_recibo_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/documento_cliente/imprimir_recibo.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>true</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2020-01-29</data>
+          <descricao>Visualizar PDF de recibo no documento de cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Imprimir Venda Indústria - Web</nome>
+    <chave>imprimir_venda_industria_web</chave>
+    <metodo>ImprimirRelatorioWeb("http://177.129.223.102/luxw4/documento_cliente/imprimir_venda_industria.php","id")</metodo>
+    <tipo_servico>grid</tipo_servico>
+    <interativo>true</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2020-03-19</data>
+          <descricao>Visualizar PDF da venda indústria no documento de cliente</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+  <servico>
+    <nome>Excluir Títulos</nome>
+    <chave>excluir_titulos_workflow</chave>
+    <metodo>executarSP("sp_excluir_titulos")</metodo>
+    <tipo_servico>workflow</tipo_servico>
+    <interativo>false</interativo>
+    <contexto_vazio>false</contexto_vazio>
+    <contexto_multilinha>false</contexto_multilinha>
+    <tipo_contexto>doc</tipo_contexto>
+    <descricao>
+      <autores>
+        <autor>
+          <nome>Carlos Henrique</nome>
+          <data>2020-08-04</data>
+          <descricao>Excluir titulo(s) do documento de cliente.</descricao>
+        </autor>
+      </autores>
+    </descricao>
+  </servico>
+</servicos>

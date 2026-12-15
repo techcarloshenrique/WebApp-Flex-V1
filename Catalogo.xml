@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Catalogo sistema="Nexus ERP" versao="5.2">
+
+  <ContextMenuGlobal titulo="Nexus ERP">
+    <Acao id="atualizar_tudo" label="Recarregar Tela Atual" atalho="F5" />
+    <Acao id="alternar_sidebar" label="Recolher / Expandir Menu" />
+    <Acao id="salvar_estado_tela" label="Salvar Estado da Tela" />
+    <Separador />
+    <Acao id="ir_inicio" label="Ir para Início" />
+    <Separador />
+    <Acao id="resetar_layout" label="Resetar Layout" />
+  </ContextMenuGlobal>
+
+  <!-- Módulos de Domínio Importados -->
+  <Importar src="modules/usuario/usuario.xml" />
+  <Importar src="modules/aluno/aluno.xml" />
+  <Importar src="modules/ocorrencia/ocorrencia.xml" />
+  <Importar src="modules/sistema/sistema.xml" />
+
+</Catalogo>
