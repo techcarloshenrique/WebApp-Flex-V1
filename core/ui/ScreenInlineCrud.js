@@ -59,10 +59,12 @@
 
   function gerarControleHtml(campo, valorAtual, ehNovo) {
     const valBase = resolverValorInicial(campo, valorAtual, ehNovo);
-    const bloqueado = Boolean(campo.somenteLeitura || campo.virtual || campo.relacao || typeof campo.calcular === 'function');
+    const ehRelacaoEditavel = Boolean(campo.relacaoEditavel);
+
+    const bloqueado = Boolean(campo.somenteLeitura || (!ehRelacaoEditavel && (campo.virtual || campo.relacao)) || typeof campo.calcular === 'function');
 
     if (bloqueado) {
-      return `<input type="text" data-campo="${campo.nome}" class="nexus-input" value="${escaparAttr(valBase)}" readonly disabled style="height:30px;padding:2px 6px;width:100%;background:#f8fafc;color:#4338ca;font-weight:600;border-style:dashed;cursor:not-allowed;">`;
+      return `<input type="text" data-campo="${campo.nome}" class="nexus-input nexus-inline-readonly" value="${escaparAttr(valBase)}" readonly disabled>`;
     }
     if ((campo.tipo === 'lookup' || campo.lookupEntidade) && global.FieldRendererEngine) {
       return global.FieldRendererEngine.renderizarCampo(campo, valBase, {
@@ -71,27 +73,25 @@
       });
     }
 
-    const roAttr = campo.somenteLeitura
-      ? 'readonly disabled style="height:30px;padding:2px 6px;width:100%;min-width:110px;background:#f1f5f9;color:#64748b;cursor:not-allowed;"'
-      : 'style="height:30px;padding:2px 6px;width:100%;min-width:110px;"';
-
     if (campo.tipo === 'select' && Array.isArray(campo.opcoes) && campo.opcoes.length > 0) {
       const ehBooleano = campo.opcoes.length === 2 && campo.opcoes[0] === 'Sim' && campo.opcoes[1] === 'Não';
       if (ehBooleano) {
         const checked = valBase === true || String(valBase).toLowerCase() === 'true' || String(valBase) === 'Sim' ? 'checked' : '';
-        return `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-campo="${campo.nome}" data-bool="1" ${checked} ${campo.somenteLeitura ? 'disabled' : ''}> Sim</label>`;
+        return `<label class="nexus-inline-bool"><input type="checkbox" data-campo="${campo.nome}" data-bool="1" ${checked}></label>`;
       }
       const opts = campo.opcoes.map((op) => {
         const sel = String(valBase ?? '') === String(op) ? 'selected' : '';
         return `<option value="${escaparAttr(op)}" ${sel}>${escaparAttr(op)}</option>`;
       }).join('');
-      return `<select data-campo="${campo.nome}" class="nexus-input" ${roAttr}><option value="">Selecione...</option>${opts}</select>`;
+      return `<select data-campo="${campo.nome}" class="nexus-input"><option value="">Selecione...</option>${opts}</select>`;
     }
 
     const tipo = ['date', 'email', 'number', 'tel', 'time'].includes(campo.tipo) ? campo.tipo : 'text';
     const valFormatado = tipo === 'date' && valBase ? String(valBase).slice(0, 10) : valBase;
-    return `<input type="${tipo}" data-campo="${campo.nome}" class="nexus-input" value="${escaparAttr(valFormatado)}" placeholder="${escaparAttr(campo.titulo)}" ${roAttr}>`;
+    return `<input type="${tipo}" data-campo="${campo.nome}" class="nexus-input" value="${escaparAttr(valFormatado)}" placeholder="${escaparAttr(campo.titulo)}">`;
   }
+
+
 
   const ScreenInlineCrud = {
     sessoesAtivas: new Map(),
@@ -233,13 +233,17 @@
 
     _ativarLinha(instancia, tr, dadosBase, ehNovo, onEncerrar) {
       const { schema, state } = instancia;
-      tr.classList.add('nexus-inline-editing');
-      tr.style.background = 'rgba(37, 99, 235, 0.08)';
-      tr.style.boxShadow = 'inset 4px 0 0 var(--erp-primary, #2563eb)';
-      const tabela = tr.closest('table');
-      const ths = tabela ? Array.from(tabela.querySelectorAll('thead th')) : [];
+      tr.classList.add('nexus-inline-editing', 'is-selected');
+      tr.style.background = '';
+      tr.style.boxShadow = '';
 
-      // Segue exatamente a mesma ordem e visibilidade (display) dos cabeçalhos <th> da tabela
+      const tabela = tr.closest('table');
+      const temRowHeader = Boolean(tabela?.querySelector('thead th.nexus-row-header'));
+      // Ignora o RowHeader ao mapear os cabeçalhos de dados
+      const ths = tabela
+        ? Array.from(tabela.querySelectorAll('thead th:not(.nexus-row-header)'))
+        : [];
+
       const colunasRenderizar = ths.length > 0
         ? ths.map((th) => {
             const colId = th.dataset.sortCol;
@@ -252,7 +256,11 @@
           })
         : schema.campos.map((c) => ({ campo: c, display: '', largura: c.largura || '' }));
 
-      tr.innerHTML = colunasRenderizar.map(({ campo: c, display, largura }) => {
+      const rowHeaderHtml = temRowHeader
+        ? `<td class="nexus-row-header" aria-hidden="true"></td>`
+        : '';
+
+      tr.innerHTML = rowHeaderHtml + colunasRenderizar.map(({ campo: c, display, largura }) => {
         let val = '';
         if (typeof c.calcular === 'function') {
           val = c.calcular(dadosBase) ?? '';
@@ -263,13 +271,29 @@
           val = dadosBase[c.nome] ?? '';
         }
 
-        const styleParts = ['padding:6px 8px', 'vertical-align:middle'];
+        const ehNumerico = c.tipo === 'number' || c.nome === schema.chavePrimaria;
+        const ehBooleano = c.tipo === 'boolean' || c.nome === 'principal' || c.nome === 'status';
+        const tdClasses = [
+          ehNumerico ? 'nexus-cell-num' : '',
+          ehBooleano ? 'nexus-cell-bool' : ''
+        ].filter(Boolean).join(' ');
+
+        const styleParts = [];
         if (display === 'none') styleParts.push('display:none');
         if (largura) styleParts.push(`width:${largura}`, `min-width:${largura}`, `max-width:${largura}`);
 
-        return `<td style="${styleParts.join(';')};">${gerarControleHtml(c, val, ehNovo)}</td>`;
+        const clsAttr = tdClasses ? ` class="${tdClasses}"` : '';
+        const stAttr = styleParts.length ? ` style="${styleParts.join(';')}"` : '';
+
+        return `<td${clsAttr}${stAttr}>${gerarControleHtml(c, val, ehNovo)}</td>`;
       }).join('');
 
+      if (global.FieldRendererEngine) {
+        global.FieldRendererEngine.vincularInteracoes(tr, schema.campos, {
+          contexto: 'inline',
+          registro: dadosBase
+        });
+      }
 
 
       const camposLookup = schema.campos.filter((c) => c.tipo === 'lookup' || c.lookupEntidade);
@@ -278,68 +302,10 @@
           contexto: 'inline',
           registro: dadosBase
         });
-
-        tr.querySelectorAll('.nexus-lookup-field').forEach((wrap) => {
-          const fieldContainer = wrap.closest('.nexus-field');
-          if (fieldContainer) {
-            fieldContainer.style.margin = '0';
-            fieldContainer.style.gap = '0';
-            const labelSpan = fieldContainer.querySelector(':scope > span:first-child, :scope > label');
-            if (labelSpan) labelSpan.remove();
-          }
-
-          const display = wrap.querySelector('.nexus-lookup-display');
-          const trigger = wrap.querySelector('.nexus-lookup-trigger');
-          if (!display) return;
-
-          display.querySelector('.nexus-lookup-placeholder')?.remove();
-
-          const quickInput = document.createElement('input');
-          quickInput.type = 'text';
-          quickInput.className = 'nexus-lookup-quick-search';
-          quickInput.placeholder = 'Digitar ou buscar...';
-          quickInput.style.cssText = 'border:none;outline:none;background:transparent;font-size:0.8rem;color:inherit;min-width:90px;flex:1 1 90px;height:24px;';
-          display.appendChild(quickInput);
-
-          quickInput.addEventListener('click', (e) => e.stopPropagation());
-
-          const injetarTermoNaModal = (termo) => {
-            if (!termo) return;
-            setTimeout(() => {
-              const overlay = document.querySelector('.nexus-lookup-overlay');
-              const modalInput = overlay?.querySelector('.nexus-lookup-input');
-              if (modalInput) {
-                modalInput.value = termo;
-                modalInput.dispatchEvent(new Event('input', { bubbles: true }));
-                modalInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-                overlay.querySelector('.nexus-lookup-searchbar button')?.click();
-                modalInput.focus();
-              }
-            }, 30);
-          };
-
-          quickInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              e.stopPropagation();
-              const termo = quickInput.value.trim();
-              quickInput.value = '';
-              trigger?.click();
-              injetarTermoNaModal(termo);
-            }
-          });
-
-          trigger?.addEventListener('click', () => {
-            const termo = quickInput.value.trim();
-            if (!termo) return;
-            quickInput.value = '';
-            injetarTermoNaModal(termo);
-          });
-        });
       }
 
       this._vincularMascaras(tr, schema);
-      tr.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled]), .nexus-lookup-quick-search')?.focus();
+      tr.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled])')?.focus();
       global.ToolbarBridge?.alternarEstadoEdicao(schema.id, true);
 
       const salvar = async () => {
@@ -347,11 +313,11 @@
 
         if (camposLookup.length > 0 && global.FieldRendererEngine) {
           payload = global.FieldRendererEngine.coletarPayload(tr, payload);
+        } else {
+          tr.querySelectorAll('[data-campo]').forEach((el) => {
+            payload[el.dataset.campo] = el.dataset.bool === '1' ? el.checked : el.value.trim();
+          });
         }
-
-        tr.querySelectorAll('[data-campo]').forEach((el) => {
-          payload[el.dataset.campo] = el.dataset.bool === '1' ? el.checked : el.value.trim();
-        });
 
         if (schema.chaveEstrangeira && state.chavePai && !payload[schema.chaveEstrangeira]) {
           payload[schema.chaveEstrangeira] = state.chavePai;
@@ -359,8 +325,21 @@
 
         if (!this._validarPayload(tr, schema, payload)) return false;
 
-        if (typeof global.ScreenBuilderEngine?.opcoesGlobais?.onSalvar === 'function') {
-          await global.ScreenBuilderEngine.opcoesGlobais.onSalvar(schema, payload, state.chavePai);
+
+        // 1º evento visual: aciona o skeleton imediatamente na linha mestre vinculada
+        document.dispatchEvent(new CustomEvent('nexus:grid-row-updating', {
+          detail: { origem: schema.entidadeId || schema.id }
+        }));
+
+        try {
+          if (typeof global.ScreenBuilderEngine?.opcoesGlobais?.onSalvar === 'function') {
+            await global.ScreenBuilderEngine.opcoesGlobais.onSalvar(schema, payload, state.chavePai);
+          }
+        } catch (err) {
+          // Remove o skeleton da linha mestre se o salvamento falhar
+          const alvos = global.DataCatalog?.obterAlvosRefresh?.(schema.entidadeId || schema.id) || [];
+          alvos.forEach((rec) => global.ScreenBuilderEngine?.instancias?.[rec]?.marcarLinhaAtualizando?.(false));
+          throw err;
         }
 
         this.sessoesAtivas.delete(schema.id);
@@ -378,13 +357,21 @@
 
       const cancelar = () => onEncerrar();
       tr.addEventListener('keydown', (e) => {
+        const ehLookupOuCep = e.target.classList?.contains('nexus-lookup-input-unico')
+          || e.target.dataset?.campo === 'cep'
+          || e.target.dataset?.campo === 'endereco_cep';
+
+        if (ehLookupOuCep) return;
+
         if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); salvar(); }
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelar(); }
       });
 
+
       const sessao = { tr, salvar, cancelar };
       this.sessoesAtivas.set(schema.id, sessao);
       return sessao;
+
     }
   };
 

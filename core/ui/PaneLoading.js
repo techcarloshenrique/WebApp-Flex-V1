@@ -17,9 +17,9 @@
                 bottom: 0;
                 top: 0;
                 z-index: 25;
-                background: rgba(255, 255, 255, 0.88);
-                backdrop-filter: blur(1.5px);
-                -webkit-backdrop-filter: blur(1.5px);
+                background: rgba(255, 255, 255, 0.85);
+                backdrop-filter: blur(2px);
+                -webkit-backdrop-filter: blur(2px);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -27,18 +27,28 @@
                 gap: 8px;
                 pointer-events: all;
             }
+            :root[data-color-scheme="dark"] .nexus-pane-loader {
+                background: rgba(15, 23, 42, 0.82);
+            }
+            /* No Tema Clássico, mantém o fundo original da grade sem sobrepor cor */
+            :root[data-ui-theme="classico"] .nexus-pane-loader,
+            :root[data-ui-theme="classico"][data-color-scheme="dark"] .nexus-pane-loader {
+                background: transparent !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
             .nexus-pane-spinner {
                 width: 22px;
                 height: 22px;
-                border: 2.5px solid #cbd5e1;
-                border-top-color: #2563eb;
+                border: 2.5px solid var(--erp-border, #cbd5e1);
+                border-top-color: var(--erp-primary, #2563eb);
                 border-radius: 50%;
                 animation: nexus-spin 0.7s linear infinite;
             }
             .nexus-pane-loader-text {
                 font-size: 0.78rem;
                 font-weight: 600;
-                color: #334155;
+                color: var(--erp-text-muted, #334155);
                 letter-spacing: 0.02em;
                 text-align: center;
                 padding: 0 12px;
@@ -53,15 +63,15 @@
     function resolverCorpoDaTela(alvo) {
         let painel = null;
 
-        if (alvo instanceof HTMLElement && alvo.id !== 'app-screen-container') {
-            painel = alvo.closest('.nexus-master-pane, .nexus-slaves-pane, .nexus-node-block') || alvo;
-        } else if (registroPaineis.has(alvo)) {
-            const salvo = registroPaineis.get(alvo);
-            if (salvo && document.body.contains(salvo)) painel = salvo;
+        if (typeof alvo === 'string') {
+            painel = document.querySelector(`[data-screen-id="${alvo}"]`);
         }
 
-        if (!painel && typeof alvo === 'string') {
-            painel = document.querySelector(`[data-screen-id="${alvo}"]`);
+        if (!painel && alvo instanceof HTMLElement && alvo.id !== 'app-screen-container') {
+            painel = alvo.closest('[data-screen-id], .nexus-master-pane, .nexus-slaves-pane, .nexus-node-block') || alvo;
+        } else if (!painel && registroPaineis.has(alvo)) {
+            const salvo = registroPaineis.get(alvo);
+            if (salvo && document.body.contains(salvo)) painel = salvo;
         }
 
         if (!painel || painel.id === 'app-screen-container') return null;
@@ -111,14 +121,14 @@
         },
 
         ocultar(alvo) {
+            const chave = typeof alvo === 'string' ? alvo : null;
+            if (chave) {
+                document.querySelectorAll(`.nexus-pane-loader[data-for="${chave}"]`).forEach((el) => el.remove());
+            }
             const body = resolverCorpoDaTela(alvo);
-            if (!body) return;
-
-            const chave = typeof alvo === 'string' ? alvo : 'local';
-            const loader = body.querySelector(`:scope > .nexus-pane-loader[data-for="${chave}"]`)
-                || body.querySelector(':scope > .nexus-pane-loader');
-
-            if (loader) loader.remove();
+            if (body) {
+                body.querySelectorAll(':scope > .nexus-pane-loader').forEach((el) => el.remove());
+            }
         }
     };
 

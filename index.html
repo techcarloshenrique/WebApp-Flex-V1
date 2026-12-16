@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus ERP - V3.0</title>
+  <script src="core/ui/ThemeManager.js"></script>
 <script>
   (function () {
     const NativeResizeObserver = window.ResizeObserver;
@@ -20,11 +21,12 @@
   })();
 </script>
 
-
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="stylesheet" href="assets/css/nexus-filterbar.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/nexus-filterbar.css?v=3" />
   <link rel="stylesheet" href="assets/css/nexus-form-modal.css" />
   <link rel="stylesheet" href="menu.css" />
+  <link rel="stylesheet" href="assets/css/theme-classic.css" />
+  <link rel="stylesheet" href="assets/css/theme-modern.css?v=3" />
 </head>
 <body class="layout-sidebar">
 
@@ -41,8 +43,34 @@
   <!-- ÁREA PRINCIPAL -->
   <div class="nexus-main-area">
     <header class="nexus-topbar-header">
-      <h1 id="tela-titulo">Carregando...</h1>
-      <p id="tela-subtitulo"></p>
+      <div class="nexus-topbar-left">
+        <h1 id="tela-titulo">Carregando...</h1>
+        <p id="tela-subtitulo"></p>
+      </div>
+
+      <div class="nexus-topbar-right">
+        <div id="atalhos-pagina" data-shortcuts-compact="true"></div>
+
+        <button
+          type="button"
+          class="nexus-topbar-scheme-btn"
+          onclick="CommandPalette.abrir()"
+          title="Busca Rápida de Alunos e Páginas (Ctrl + K)">
+          <span>🔍 Busca Rápida</span>
+          <kbd class="nexus-kbd">Ctrl + K</kbd>
+        </button>
+
+        <button
+          type="button"
+          id="btn-toggle-color-scheme"
+          class="nexus-topbar-scheme-btn"
+          aria-pressed="false"
+          title="Alternar para Modo Escuro (Dark)">
+          <span class="nexus-scheme-icon" aria-hidden="true">🌙</span>
+          <span class="nexus-scheme-label">Dark</span>
+        </button>
+      </div>
+
     </header>
 
     <main id="app-screen-container">
@@ -54,11 +82,34 @@
         <span class="nexus-status-dot"></span>
         <span>Nexus ERP • Gestão Escolar</span>
       </div>
-      <div class="nexus-footer-right" id="nexus-footer-info">
-        Conectado • v4.0
+      <div class="nexus-footer-right">
+        <button
+          type="button"
+          id="btn-toggle-ui-theme"
+          class="nexus-footer-theme-btn"
+          title="Alternar estilo visual (Clássico .NET / Moderno)"
+        >
+          Visual: Clássico (.NET)
+        </button>
+        <span class="nexus-footer-sep">|</span>
+        <span id="nexus-footer-info">Conectado • v5.3</span>
       </div>
     </footer>
+
   </div>
+
+  <script>
+    // Exemplo de atualização automática do texto do botão
+    document.addEventListener('nexus:theme-changed', (e) => {
+      const btn = document.getElementById('btn-toggle-ui-theme');
+      if (btn) {
+        btn.textContent = e.detail.tema === 'classico'
+          ? 'Visual: Clássico (.NET)'
+          : 'Visual: Moderno';
+      }
+    });
+
+  </script>
 <script src="js/supabase-js@2.js"></script>
 <script src="core/ui/FeedbackManager.js"></script>
 <script src="core/ui/FilterBarManager.js"></script>
@@ -77,6 +128,11 @@
 <script src="ToolbarBridge.js"></script>
 <script src="core/ui/ContextMenuManager.js"></script>
 <script src="core/ui/ContextMenuBridge.js"></script>
+
+<!-- Gerenciador Global de Atalhos de Teclado -->
+<script src="core/ui/CommandPalett.js"></script>
+<script src="core/ui/KeyboardShortcutsManager.js?v=2"></script>
+
 
 <script src="ScreenBuilderEngine.js"></script>
 <script src="js/AppBootstrap.js"></script>

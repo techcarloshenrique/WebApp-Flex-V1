@@ -29,7 +29,7 @@
     if (dot) dot.style.background = erro ? '#ef4444' : '#10b981';
   }
 
-  function higienizarPayload(schema, payload, chavePai) {
+  function higienizarPayload(schema, payload, chavePai, chavesExtrasPermitidas = []) {
     const dados = { ...payload };
     const entidadeId = schema.entidadeId || schema.id;
     const colsCatalog = window.DataCatalog?.obterColunas?.(entidadeId) || [];
@@ -37,6 +37,8 @@
     const camposValidos = colsCatalog.length > 0
       ? new Set(colsCatalog.filter((c) => !c.relacao && typeof c.calcular !== 'function').map((c) => c.id))
       : new Set(schema.campos.filter((c) => !c.relacao && !c.virtual).map((c) => c.nome));
+
+    chavesExtrasPermitidas.forEach((k) => { if (k) camposValidos.add(k); });
 
     Object.keys(dados).forEach((k) => {
       if (!camposValidos.has(k) && k !== schema.chaveEstrangeira) {
@@ -95,146 +97,236 @@
     }
   }
 
-  async function salvarEnderecoRelacional(sb, schema, payload, chavePai, registroAtivo) {
-    const CAMPOS_ENDERECO = ['logradouro', 'numero', 'bairro', 'cidade', 'uf', 'cep', 'zona'];
-    const dadosEndereco = {};
-    CAMPOS_ENDERECO.forEach((campo) => {
-      if (payload[campo] !== undefined) {
-        dadosEndereco[campo] = payload[campo] === '' ? null : payload[campo];
+  async function salvarComRelacoesDeclarativas(sb, schema, regrasRelacionais, payload, chavePai, registroAtivo) {
+    const entidadeId = schema.entidadeId || schema.id;
+    const colsCatalog = window.DataCatalog?.obterColunas?.(entidadeId) || [];
+    const fksVinculadas = {};
+
+    for (const regra of regrasRelacionais) {
+      const camposAlvo = regra.campos.length > 0
+        ? regra.campos
+        : colsCatalog
+            .filter((c) => c.relacao === regra.relacao && c.relacaoEditavel)
+            .map((c) => c.campoDestino || c.id);
+
+      const dadosAlvo = {};
+      camposAlvo.forEach((campo) => {
+        if (payload[campo] !== undefined) {
+          let val = payload[campo];
+          if (val === '') val = null;
+          else if (val === 'Sim') val = true;
+          else if (val === 'Não') val = false;
+          dadosAlvo[campo] = val;
+        }
+      });
+
+      const fkCol = regra.chaveEstrangeiraVinculo;
+      const pkAlvo = regra.chavePrimariaAlvo || 'id';
+      const idAlvoExistente = registroAtivo?.[fkCol]
+        || registroAtivo?.[regra.relacao]?.[pkAlvo]
+        || payload?.[fkCol]
+        || payload?.[regra.relacao]?.[pkAlvo]
+        || null;
+
+      if (Object.keys(dadosAlvo).length > 0 || idAlvoExistente) {
+        const opAlvo = idAlvoExistente
+          ? sb.from(regra.tabelaAlvo).update(dadosAlvo).eq(pkAlvo, idAlvoExistente).select()
+          : sb.from(regra.tabelaAlvo).insert([dadosAlvo]).select();
+
+        const { data: alvoData, error: alvoErr } = await opAlvo;
+        if (alvoErr) throw alvoErr;
+
+        fksVinculadas[fkCol] = alvoData?.[0]?.[pkAlvo] || idAlvoExistente;
       }
-    });
+    }
 
-    const enderecoIdExistente = registroAtivo?.endereco_id || registroAtivo?.enderecos?.id || null;
-    const opEndereco = enderecoIdExistente
-      ? sb.from('enderecos').update(dadosEndereco).eq('id', enderecoIdExistente).select()
-      : sb.from('enderecos').insert([dadosEndereco]).select();
-
-    const { data: endData, error: endErr } = await opEndereco;
-    if (endErr) throw endErr;
-
-    const enderecoId = endData?.[0]?.id || enderecoIdExistente;
-    const dadosVinculo = higienizarPayload(schema, payload, chavePai);
-    dadosVinculo.endereco_id = enderecoId;
+    const chavesExtras = Object.keys(fksVinculadas);
+    const dadosVinculo = {
+      ...higienizarPayload(schema, payload, chavePai, chavesExtras),
+      ...fksVinculadas
+    };
 
     const vinculoId = registroAtivo?.[schema.chavePrimaria] || payload?.[schema.chavePrimaria];
+
+    for (const regra of regrasRelacionais) {
+      const campoUnico = regra.campoUnicoPorPai;
+      const valorPai = dadosVinculo[schema.chaveEstrangeira] || chavePai;
+      if (campoUnico && dadosVinculo[campoUnico] === true && schema.chaveEstrangeira && valorPai) {
+        let qDesmarcar = sb
+          .from(schema.tabela)
+          .update({ [campoUnico]: false })
+          .eq(schema.chaveEstrangeira, valorPai);
+        if (vinculoId) qDesmarcar = qDesmarcar.neq(schema.chavePrimaria, vinculoId);
+        await qDesmarcar;
+      }
+    }
+
     const opVinculo = vinculoId
-      ? sb.from('alunos_enderecos').update(dadosVinculo).eq('id', vinculoId).select()
-      : sb.from('alunos_enderecos').insert([dadosVinculo]).select();
+      ? sb.from(schema.tabela).update(dadosVinculo).eq(schema.chavePrimaria, vinculoId).select()
+      : sb.from(schema.tabela).insert([dadosVinculo]).select();
 
     const { data: vincData, error: vincErr } = await opVinculo;
     if (vincErr) throw vincErr;
 
-    return vincData?.[0] || null;
+    const registroSalvo = vincData?.[0] || null;
+    await executarSincroniaDeclarativa(sb, schema, registroSalvo);
+    return registroSalvo;
   }
+  function resolverFiltroContexto(schema, filtrosAtivos = {}, chavePai = null) {
+    const entId = schema.entidadeId || schema.id;
+    const entMeta = window.DataCatalog?.obterEntidade?.(entId);
+    const bruto = schema.filtroContexto || entMeta?.filtroContexto || '';
+    if (!bruto) return { bloqueado: false, filtros: {}, campoFaltante: '' };
 
-  const SupabaseDataService = {
-    async buscar(schema, chavePai, opcoes = null) {
-      const sb = obterCliente();
-      const usaPaginacao = opcoes && typeof opcoes.offset === 'number' && typeof opcoes.limit === 'number';
+    const regras = String(bruto).split(',').map((s) => s.trim()).filter(Boolean);
+    const filtrosResolvidos = {};
 
-      let selectStr = schema.selectJoin || '*';
-      const filtrosAtivos = opcoes?.filtros ? Object.entries(opcoes.filtros).filter(([, val]) =>
-        val !== '' && val !== null && val !== undefined && val !== false
-      ) : [];
+    for (const regra of regras) {
+      const [campo, expr] = regra.split(':').map((s) => s.trim());
+      if (!campo) continue;
 
-      const entMeta = window.DataCatalog?.obterEntidade?.(schema.entidadeId || schema.id);
-      const colsCatalog = entMeta?.colunas || {};
-
-      // Se houver filtro em tabela relacionada (ex: relacao="enturmacao"), força "!inner" no selectJoin
-      if (filtrosAtivos.length > 0 && selectStr !== '*') {
-        const relacoesFiltradas = new Set();
-        filtrosAtivos.forEach(([campoId]) => {
-          const metaCol = colsCatalog[campoId] || {};
-          if (metaCol.relacao) {
-            const raizRel = metaCol.relacao.split('.')[0];
-            relacoesFiltradas.add(raizRel);
-          }
-        });
-        relacoesFiltradas.forEach((rel) => {
-          const regex = new RegExp(`\\b${rel}\\s*\\(`, 'g');
-          selectStr = selectStr.replace(regex, `${rel}!inner(`);
-        });
+      let valor = filtrosAtivos?.[campo];
+      if ((valor === undefined || valor === null || valor === '') && schema.chaveEstrangeira === campo && chavePai) {
+        valor = chavePai;
       }
 
-      let query = sb.from(schema.tabela).select(
-        selectStr,
-        usaPaginacao ? { count: 'exact' } : undefined
-      );
+      if ((valor === undefined || valor === null || valor === '') && expr) {
+        if (expr === '$anoAtual') {
+          valor = new Date().getFullYear();
+        } else if (expr === '$hoje') {
+          valor = new Date().toISOString().slice(0, 10);
+        } else if (expr.startsWith('$instancia.')) {
+          const [instId, prop] = expr.replace('$instancia.', '').split('.');
+          valor = window.ScreenBuilderEngine?.instancias?.[instId]?.state?.registroAtivo?.[prop];
+        } else {
+          valor = expr.replace(/^['"]|['"]$/g, '');
+        }
+      }
+
+      if (valor === undefined || valor === null || String(valor).trim() === '') {
+        return { bloqueado: true, filtros: {}, campoFaltante: campo };
+      }
+
+      filtrosResolvidos[campo] = valor;
+    }
+
+    return { bloqueado: false, filtros: filtrosResolvidos, campoFaltante: '' };
+  }
+
+  function aplicarFiltrosServidor(query, schema, filtros = {}) {
+    if (!filtros || typeof filtros !== 'object') return query;
+    const entId = schema.entidadeId || schema.id;
+    const colsCatalog = window.DataCatalog?.obterEntidade?.(entId)?.colunas || {};
+
+    Object.entries(filtros).forEach(([campoId, valor]) => {
+      if (valor === undefined || valor === null || valor === '') return;
+      if (typeof valor === 'boolean' && valor === false) return;
+
+      const metaCol = colsCatalog[campoId] || {};
+      // Ignora colunas puramente virtuais/calculadas ou relações 1:N que não existem como coluna direta na tabela
+      if (metaCol.relacao || typeof metaCol.calcular === 'function' || metaCol.virtual) return;
+
+      if (typeof valor === 'boolean') {
+        query = query.eq(campoId, valor);
+      } else if (metaCol.tipo === 'number' || metaCol.tipo === 'date' || Array.isArray(metaCol.opcoes) && metaCol.opcoes.length > 0) {
+        query = query.eq(campoId, valor);
+      } else {
+        const termo = String(valor).trim();
+        if (termo) query = query.ilike(campoId, `%${termo}%`);
+      }
+    });
+
+    return query;
+  }
+
+
+  const SupabaseDataService = {
+    async buscar(schema, chavePai, opcoes = {}) {
+      const sb = obterCliente();
+      const contexto = resolverFiltroContexto(schema, opcoes.filtros || {}, chavePai);
+
+      if (contexto.bloqueado) {
+        atualizarStatusFooter(`Aguardando filtro obrigatório (${contexto.campoFaltante}) em ${schema.titulo}`);
+        return [];
+      }
+
+      const limiteAttr = opcoes.limite ?? schema.limite;
+      const limite = limiteAttr !== undefined && limiteAttr !== '' ? Number(limiteAttr) : 500;
+      const pagina = Math.max(1, Number(opcoes.pagina) || 1);
+
+      const selectOpts = limite > 0 ? { count: 'exact' } : undefined;
+      let query = sb.from(schema.tabela).select(schema.selectJoin || '*', selectOpts);
 
       if (schema.mestreId && chavePai) {
         const colunaFiltro = schema.chaveEstrangeira || schema.chavePrimaria;
         query = query.eq(colunaFiltro, chavePai);
       }
 
-      // Aplica filtros no servidor (Supabase)
-      if (filtrosAtivos.length > 0) {
-        filtrosAtivos.forEach(([campoId, val]) => {
-          const metaCol = colsCatalog[campoId] || {};
-          if (typeof metaCol.calcular === 'function') return;
 
-          const colunaDb = metaCol.relacao
-            ? `${metaCol.relacao}.${metaCol.campoDestino || campoId}`
-            : campoId;
+      Object.entries(contexto.filtros).forEach(([col, val]) => {
+        query = query.eq(col, val);
+      });
 
-          if (typeof val === 'boolean') {
-            query = query.eq(colunaDb, val);
-          } else if (metaCol.tipo === 'lookup' || metaCol.lookupEntidade || metaCol.tipo === 'date') {
-            query = query.eq(colunaDb, val);
-          } else if (Array.isArray(metaCol.opcoes) && metaCol.opcoes.length > 0) {
-            // Ignora diferença entre 'Manhã' e 'MANHÃ'
-            query = query.ilike(colunaDb, String(val).trim());
-          } else {
-            query = query.ilike(colunaDb, `%${String(val).trim()}%`);
-          }
-
-        });
+      if (opcoes.filtrarNoServidor) {
+        query = aplicarFiltrosServidor(query, schema, opcoes.filtros);
       }
 
       query = query.order(schema.chavePrimaria, { ascending: true });
 
-      if (usaPaginacao) {
-        query = query.range(opcoes.offset, opcoes.offset + opcoes.limit - 1);
-      }
-
-      if (opcoes?.signal) {
-        query = query.abortSignal(opcoes.signal);
+      if (limite > 0) {
+        const inicio = (pagina - 1) * limite;
+        const fim = inicio + limite - 1;
+        query = query.range(inicio, fim);
       }
 
       const { data, count, error } = await query;
 
       if (error) {
-        if (opcoes?.signal?.aborted || error.name === 'AbortError' || String(error.message).includes('AbortError')) {
-          const abortErr = new Error('AbortError');
-          abortErr.name = 'AbortError';
-          throw abortErr;
-        }
         atualizarStatusFooter(`Erro ao ler ${schema.tabela}`, true);
         throw error;
       }
 
-      atualizarStatusFooter(`Supabase sincronizado • ${new Date().toLocaleTimeString('pt-BR')}`);
+      const lista = data || [];
+      lista._totalRegistros = typeof count === 'number' ? count : lista.length;
+      lista._paginaAtual = pagina;
+      lista._limitePagina = limite;
 
-      if (usaPaginacao) {
-        return {
-          registros: data || [],
-          total: typeof count === 'number' ? count : (data?.length || 0)
-        };
-      }
-
-      return data || [];
+      const infoPag = (limite > 0 && lista._totalRegistros > lista.length)
+        ? ` (${lista.length} de ${lista._totalRegistros})`
+        : '';
+      atualizarStatusFooter(`Supabase sincronizado${infoPag} • ${new Date().toLocaleTimeString('pt-BR')}`);
+      return lista;
     },
 
+    async buscarPorId(schema, id) {
+      if (id === null || id === undefined || id === '') return null;
+      const sb = obterCliente();
+      const { data, error } = await sb
+        .from(schema.tabela)
+        .select(schema.selectJoin || '*')
+        .eq(schema.chavePrimaria, id)
+        .maybeSingle();
 
+      if (error) {
+        console.warn(`[SupabaseDataService] Falha ao buscar registro único em ${schema.tabela}:`, error);
+        return null;
+      }
 
+      atualizarStatusFooter(`Linha sincronizada • ${new Date().toLocaleTimeString('pt-BR')}`);
+      return data || null;
+    },
 
     async salvar(schema, payload, chavePai, registroAtivo) {
       const sb = obterCliente();
       atualizarStatusFooter('Salvando registro...');
 
       try {
-        if (schema.tabela === 'alunos_enderecos') {
-          const salvo = await salvarEnderecoRelacional(sb, schema, payload, chavePai, registroAtivo);
-          atualizarStatusFooter(`Endereço salvo • ${new Date().toLocaleTimeString('pt-BR')}`);
+        const entidadeId = schema.entidadeId || schema.id;
+        const regrasRelacionais = window.DataCatalog?.obterEntidade(entidadeId)?.salvamentosRelacionais || [];
+
+        if (regrasRelacionais.length > 0) {
+          const salvo = await salvarComRelacoesDeclarativas(sb, schema, regrasRelacionais, payload, chavePai, registroAtivo);
+          atualizarStatusFooter(`Registro relacional salvo • ${new Date().toLocaleTimeString('pt-BR')}`);
           return salvo;
         }
 
@@ -272,8 +364,24 @@
         throw error;
       }
 
-      if (schema.tabela === 'alunos_enderecos' && registro.endereco_id) {
-        await sb.from('enderecos').delete().eq('id', registro.endereco_id);
+      const entidadeId = schema.entidadeId || schema.id;
+      const regrasRelacionais = window.DataCatalog?.obterEntidade(entidadeId)?.salvamentosRelacionais || [];
+
+      for (const regra of regrasRelacionais) {
+        if (!regra.excluirOrfao) continue;
+        const fkCol = regra.chaveEstrangeiraVinculo;
+        const pkAlvo = regra.chavePrimariaAlvo || 'id';
+        const fkVal = registro?.[fkCol] || registro?.[regra.relacao]?.[pkAlvo];
+        if (!fkVal) continue;
+
+        const { count } = await sb
+          .from(schema.tabela)
+          .select(schema.chavePrimaria, { count: 'exact', head: true })
+          .eq(fkCol, fkVal);
+
+        if (!count || count === 0) {
+          await sb.from(regra.tabelaAlvo).delete().eq(pkAlvo, fkVal);
+        }
       }
 
       atualizarStatusFooter(`Registro removido • ${new Date().toLocaleTimeString('pt-BR')}`);

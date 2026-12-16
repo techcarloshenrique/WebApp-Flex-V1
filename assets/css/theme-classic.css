@@ -1,0 +1,1005 @@
+/* ==========================================================================
+   NEXUS ERP - TEMA CLÁSSICO (MDI / C# .NET WINFORMS + LIGHT & DARK)
+   Ativo quando: <html data-ui-theme="classico">
+   ========================================================================== */
+
+:root[data-ui-theme="classico"] {
+  --erp-bg: #dce2eb;
+  --erp-surface: #ffffff;
+  --erp-surface-alt: #eef1f5;
+  --erp-border: #9eb0c2;
+  --erp-gridline: #d5dce4;
+  --erp-text: #1e1e1e;
+  --erp-text-muted: #4b5563;
+  --erp-primary: #0078d4;
+  --erp-primary-soft: #e5f1fb;
+  --erp-selected-bg: #cce8ff;
+  --erp-hover: #e8f3fc;
+  --erp-grid-empty: #e6eaef;
+  --erp-row-alt: #f6f8fb;
+  --erp-header-grad-top: #f9fafb;
+  --erp-header-grad-bot: #e4e8ee;
+  --erp-tab-inactive-top: #eef1f6;
+  --erp-tab-inactive-bot: #d5dce6;
+  --erp-scroll-track: #e6eaef;
+  --erp-scroll-thumb: #b4c0ce;
+}
+
+:root[data-ui-theme="classico"][data-color-scheme="dark"] {
+  --erp-bg: #1e1e1e;
+  --erp-surface: #252526;
+  --erp-surface-alt: #2d2d30;
+  --erp-border: #3f3f46;
+  --erp-gridline: #333337;
+  --erp-text: #e4e4e7;
+  --erp-text-muted: #a1a1aa;
+  --erp-primary: #38bdf8;
+  --erp-primary-soft: #1e3a5f;
+  --erp-selected-bg: #094771;
+  --erp-hover: #2a2d2e;
+  --erp-grid-empty: #1e1e1e;
+  --erp-row-alt: #2a2a2c;
+  --erp-header-grad-top: #333337;
+  --erp-header-grad-bot: #252526;
+  --erp-tab-inactive-top: #2d2d30;
+  --erp-tab-inactive-bot: #222225;
+  --erp-scroll-track: #1e1e1e;
+  --erp-scroll-thumb: #46464a;
+}
+
+/* 1. FUNDO DO WORKSPACE & TOPBAR */
+:root[data-ui-theme="classico"] body,
+:root[data-ui-theme="classico"] .nexus-main-area,
+:root[data-ui-theme="classico"] #app-screen-container {
+  background-color: var(--erp-bg) !important;
+  color: var(--erp-text);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+:root[data-ui-theme="classico"] #app-screen-container {
+  padding: 12px 16px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-topbar-header {
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+}
+
+/* 2. CASCATA DE ALTURA TOTAL (DOCK = FILL) */
+:root[data-ui-theme="classico"] #app-screen-container,
+:root[data-ui-theme="classico"] .nexus-tree-split,
+:root[data-ui-theme="classico"] .nexus-tree-pane,
+:root[data-ui-theme="classico"] .nexus-nested-tabs,
+:root[data-ui-theme="classico"] .nexus-nested-tabs-body,
+:root[data-ui-theme="classico"] .nexus-tab-panel.is-active,
+:root[data-ui-theme="classico"] .nexus-node-block,
+:root[data-ui-theme="classico"] .nexus-master-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  gap: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tree-pane,
+:root[data-ui-theme="classico"] .nexus-nested-tabs,
+:root[data-ui-theme="classico"] .nexus-nested-tabs-body,
+:root[data-ui-theme="classico"] .nexus-tab-panel.is-active,
+:root[data-ui-theme="classico"] .nexus-node-block,
+:root[data-ui-theme="classico"] .nexus-master-pane {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+:root[data-ui-theme="classico"] .nexus-tree-split.is-horizontal {
+  flex-direction: row;
+}
+
+:root[data-ui-theme="classico"] .nexus-splitter.is-horizontal {
+  width: 8px !important;
+  min-width: 8px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-splitter.is-vertical {
+  height: 8px !important;
+  min-height: 8px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-node-block,
+:root[data-ui-theme="classico"] .nexus-master-pane {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  overflow: hidden;
+}
+
+/* 3. ABAS ESTILO TABCONTROL .NET + BADGE CONTADOR */
+:root[data-ui-theme="classico"] .nexus-slaves-tabs,
+:root[data-ui-theme="classico"] .nexus-self-tab-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-shrink: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 2px 0 0 0 !important;
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  padding: 4px 12px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 15px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--erp-surface-alt);
+  border: 1px solid var(--erp-border);
+  color: var(--erp-text-muted);
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-btn.is-active .nexus-tab-count {
+  background: var(--erp-primary-soft);
+  border-color: var(--erp-primary);
+  color: var(--erp-primary);
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-btn:not(.is-active) {
+  background: linear-gradient(180deg, var(--erp-tab-inactive-top) 0%, var(--erp-tab-inactive-bot) 100%) !important;
+  border: 1px solid var(--erp-border) !important;
+  color: var(--erp-text-muted) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-btn:not(.is-active):hover {
+  background: var(--erp-hover) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-slaves-tabs .nexus-tab-btn.is-active,
+:root[data-ui-theme="classico"] .nexus-self-tab-bar .nexus-tab-btn.is-active {
+  background: var(--erp-header-grad-top) !important;
+  color: var(--erp-text) !important;
+  font-weight: 600 !important;
+  border-top: 2px solid var(--erp-primary) !important;
+  border-left: 1px solid var(--erp-border) !important;
+  border-right: 1px solid var(--erp-border) !important;
+  border-bottom: 1px solid var(--erp-header-grad-top) !important;
+  margin-bottom: -1px !important;
+  position: relative;
+  z-index: 10 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tab-btn.is-active::after {
+  display: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-tabs-body {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* 4. TOOLBAR (TOOLSTRIP) & FILTERBAR ACOPLADAS + DENSIDADES SINCRONIZADAS */
+
+/* Ícones estilo ToolStrip .NET / C# WinForms (traços retos + acentos semânticos) */
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn svg {
+  stroke-width: 1.75px !important;
+  stroke-linecap: square !important;
+  stroke-linejoin: miter !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="novo"]:not(:disabled) svg {
+  color: #15803d !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="duplicar"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="salvar"]:not(:disabled) svg {
+  color: #0369a1 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="editar"]:not(:disabled) svg {
+  color: #b45309 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="excluir"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="cancelar"]:not(:disabled) svg {
+  color: #b91c1c !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="atualizar"]:not(:disabled) svg {
+  color: #0284c7 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="imprimir"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="colunas"]:not(:disabled) svg {
+  color: #334155 !important;
+}
+/* Ícones estilo ToolStrip .NET / C# WinForms */
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn svg {
+  stroke-width: 1.75px !important;
+  stroke-linecap: square !important;
+  stroke-linejoin: miter !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="novo"]:not(:disabled) svg {
+  color: #15803d !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="duplicar"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="salvar"]:not(:disabled) svg {
+  color: #0369a1 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="editar"]:not(:disabled) svg {
+  color: #b45309 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="excluir"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="cancelar"]:not(:disabled) svg {
+  color: #b91c1c !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="atualizar"]:not(:disabled) svg {
+  color: #0284c7 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="imprimir"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="colunas"]:not(:disabled) svg,
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn[data-action="filtrar"]:not(:disabled) svg {
+  color: #334155 !important;
+}
+
+
+:root[data-ui-theme="classico"] .nexus-pane-header {
+  flex-shrink: 0;
+  padding: 4px 8px !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-top: 1px solid var(--erp-border) !important;
+  border-left: 1px solid var(--erp-border) !important;
+  border-right: 1px solid var(--erp-border) !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-pane-toolbar,
+:root[data-ui-theme="classico"] .nexus-toolbar {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__scroller {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 3px 2px !important;
+  margin: -1px 0 !important;
+  gap: 5px !important;
+  box-sizing: border-box !important;
+}
+
+/* Alinha a Toolbar no canto direito sem cortar quando houver overflow */
+:root[data-ui-theme="classico"] .nexus-tb__scroller > :first-child {
+  margin-left: auto !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar.is-overflowing .nexus-tb__scroller > :first-child {
+  margin-left: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__actions {
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__search {
+  flex: 0 1 210px !important;
+  min-width: 110px !important;
+  max-width: 240px !important;
+  padding: 0 7px !important;
+  border-radius: 0 !important;
+  border: 1px solid var(--erp-border) !important;
+  background: var(--erp-surface) !important;
+  color: var(--erp-text) !important;
+  box-sizing: border-box !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__input {
+  width: 100% !important;
+  min-width: 0 !important;
+  font-size: 12px !important;
+  color: var(--erp-text) !important;
+  text-overflow: ellipsis !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__btn {
+  position: relative !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__btn--ghost {
+  background: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb__btn--ghost:hover:not(:disabled) {
+  background: var(--erp-primary-soft) !important;
+  border-color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-toolbar .nexus-tb__btn:disabled {
+  opacity: 0.55 !important;
+  border-color: var(--erp-border) !important;
+}
+
+/* Sincronização das 4 densidades na Toolbar Clássica (xs, sm, md, lg) */
+:root[data-ui-theme="classico"] .nexus-tb--xs .nexus-tb__btn {
+  width: 22px !important;
+  height: 22px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--xs .nexus-tb__dropdown .nexus-tb__btn {
+  width: auto !important;
+  min-width: 22px !important;
+  padding: 0 4px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--xs .nexus-tb__search {
+  height: 22px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb--sm .nexus-tb__btn {
+  width: 24px !important;
+  height: 24px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--sm .nexus-tb__dropdown .nexus-tb__btn {
+  width: auto !important;
+  min-width: 24px !important;
+  padding: 0 5px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--sm .nexus-tb__search {
+  height: 24px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb--md .nexus-tb__btn {
+  width: 28px !important;
+  height: 28px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--md .nexus-tb__dropdown .nexus-tb__btn {
+  width: auto !important;
+  min-width: 28px !important;
+  padding: 0 6px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--md .nexus-tb__search {
+  height: 28px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-tb--lg .nexus-tb__btn {
+  width: 34px !important;
+  height: 34px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--lg .nexus-tb__dropdown .nexus-tb__btn {
+  width: auto !important;
+  min-width: 34px !important;
+  padding: 0 8px !important;
+}
+:root[data-ui-theme="classico"] .nexus-tb--lg .nexus-tb__search {
+  height: 34px !important;
+}
+
+/* Filterbar alinhada à direita com fechamento contínuo nas laterais */
+:root[data-ui-theme="classico"] .nexus-pane-filterbar {
+  display: block !important;
+  flex-shrink: 0;
+  width: 100% !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: var(--erp-surface-alt) !important;
+  border-left: 1px solid var(--erp-border) !important;
+  border-right: 1px solid var(--erp-border) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  box-sizing: border-box !important;
+  contain: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-pane-filterbar:empty,
+:root[data-ui-theme="classico"] .nexus-pane-filterbar:has(.nexus-filterbar.is-collapsed),
+:root[data-ui-theme="classico"] .nexus-master-pane > .nexus-filterbar.is-collapsed,
+:root[data-ui-theme="classico"] .nexus-filterbar.is-collapsed {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-master-pane > .nexus-filterbar:not(.is-collapsed),
+:root[data-ui-theme="classico"] .nexus-pane-filterbar .nexus-filterbar,
+:root[data-ui-theme="classico"] .nexus-pane-filterbar .nexus-filterbar:not(.is-collapsed) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border-left: 1px solid var(--erp-border) !important;
+  border-right: 1px solid var(--erp-border) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  background-color: var(--erp-surface-alt) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__scroller {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__fields {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 0 !important;
+  margin-left: auto !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-fb__switch {
+  padding: 0 8px !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  color: var(--erp-text) !important;
+  background-color: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__select {
+  padding-right: 22px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__select.is-filtered,
+:root[data-ui-theme="classico"] .nexus-fb__input.is-filtered,
+:root[data-ui-theme="classico"] .nexus-fb__switch.is-filtered {
+  background-color: var(--erp-primary-soft) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-primary) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-fb__clear {
+  border-radius: 0 !important;
+  border: 1px solid var(--erp-border) !important;
+  background: var(--erp-surface) !important;
+  color: var(--erp-text) !important;
+}
+
+/* Sincronização das 4 Densidades (xs, sm, md, lg) na FilterBar Clássica (.NET) */
+/* Mínimo (xs - 22px) */
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-filterbar {
+  padding: 2px 8px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__nav-btn,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__nav-btn {
+  height: 22px !important;
+  min-height: 22px !important;
+  font-size: 11px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--xs .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--xs) .nexus-fb__clear {
+  width: 22px !important;
+  min-width: 22px !important;
+}
+
+/* Compacto (sm - 24px) */
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-filterbar {
+  padding: 3px 8px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__nav-btn,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__nav-btn {
+  height: 24px !important;
+  min-height: 24px !important;
+  font-size: 11.5px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--sm .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--sm) .nexus-fb__clear {
+  width: 24px !important;
+  min-width: 24px !important;
+}
+
+/* Padrão (md - 28px clássico) */
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__nav-btn {
+  height: 28px !important;
+  min-height: 28px !important;
+  font-size: 12px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--md .nexus-fb__clear {
+  width: 28px !important;
+  min-width: 28px !important;
+}
+
+/* Confortável (lg - 34px) */
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-filterbar {
+  padding: 5px 8px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__nav-btn,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__select,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__input,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__switch,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__nav-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 12.5px !important;
+}
+:root[data-ui-theme="classico"] .nexus-filterbar.nexus-tb--lg .nexus-fb__clear,
+:root[data-ui-theme="classico"] .nexus-master-pane:has(.nexus-tb--lg) .nexus-fb__clear {
+  width: 34px !important;
+  min-width: 34px !important;
+}
+
+/* 5. DATAGRIDVIEW (TABELA, FUNDO VAZIO, ROWHEADER E STATUSBAR) */
+:root[data-ui-theme="classico"] .nexus-pane-body {
+  flex: 1 1 auto !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: var(--erp-grid-empty) !important;
+  border-top: 1px solid var(--erp-border) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-pane-body > .nexus-empty-state {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--erp-grid-empty) !important;
+  color: var(--erp-text-muted);
+  margin: 0;
+}
+
+:root[data-ui-theme="classico"] .nexus-table-wrap {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 1px solid var(--erp-border) !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-radius: 0 !important;
+  background-color: var(--erp-grid-empty) !important;
+  overflow: auto;
+  outline: none;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 12.5px;
+  color: var(--erp-text);
+}
+
+:root[data-ui-theme="classico"] .nexus-table-wrap:focus {
+  border-color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-table {
+  width: max-content !important;
+  min-width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse;
+  background-color: var(--erp-surface);
+  user-select: none;
+}
+
+:root[data-ui-theme="classico"] .nexus-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 27px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%);
+  color: var(--erp-text);
+  font-weight: 600;
+  font-size: 12px;
+  text-align: left;
+  border-right: 1px solid var(--erp-border);
+  border-bottom: 1px solid var(--erp-border);
+  white-space: nowrap;
+  overflow: visible;
+  cursor: pointer;
+}
+
+:root[data-ui-theme="classico"] .nexus-table thead th:hover {
+  background: var(--erp-hover);
+}
+
+:root[data-ui-theme="classico"] .nexus-table thead th.is-sorted {
+  background: var(--erp-primary-soft);
+  color: var(--erp-primary);
+}
+
+:root[data-ui-theme="classico"] .nexus-th-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 4px;
+}
+
+:root[data-ui-theme="classico"] .nexus-col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 10;
+  user-select: none;
+  touch-action: none;
+}
+
+:root[data-ui-theme="classico"] .nexus-col-resizer:hover,
+:root[data-ui-theme="classico"] .nexus-col-resizer.is-resizing {
+  background-color: var(--erp-primary);
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody td {
+  height: 25px;
+  padding: 2px 8px;
+  border-right: 1px solid var(--erp-gridline);
+  border-bottom: 1px solid var(--erp-gridline);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-ui-theme="classico"] .nexus-table thead th:last-child,
+:root[data-ui-theme="classico"] .nexus-table tbody td:last-child {
+  border-right: none;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr:nth-child(even) {
+  background-color: var(--erp-row-alt);
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr:hover {
+  background-color: var(--erp-hover);
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.is-selected {
+  background-color: var(--erp-selected-bg) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.is-selected td:first-child {
+  box-shadow: none !important;
+}
+
+/* RowHeader lateral (▶, ✎, *) */
+:root[data-ui-theme="classico"] .nexus-table th.nexus-row-header,
+:root[data-ui-theme="classico"] .nexus-table td.nexus-row-header {
+  display: table-cell;
+  width: 26px;
+  min-width: 26px;
+  max-width: 26px;
+  padding: 0;
+  text-align: center;
+  background-color: var(--erp-surface-alt);
+  border-right: 1px solid var(--erp-border);
+  cursor: default;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.is-selected td.nexus-row-header {
+  background-color: var(--erp-primary-soft);
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.is-selected td.nexus-row-header::after {
+  content: "▶";
+  font-size: 9px;
+  color: var(--erp-primary);
+  display: inline-block;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody td.nexus-cell-external {
+  color: var(--erp-text-muted) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody td.nexus-cell-num {
+  text-align: right;
+  font-family: 'Consolas', 'Segoe UI', monospace;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody td.nexus-cell-bool {
+  text-align: center;
+}
+
+:root[data-ui-theme="classico"] .nexus-table .nexus-lookup-chip,
+:root[data-ui-theme="classico"] .nexus-table .nexus-pill {
+  padding: 1px 6px;
+  font-size: 11px;
+  line-height: 16px;
+  border-radius: 2px;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr:has(.nexus-td-empty),
+:root[data-ui-theme="classico"] .nexus-table tbody td.nexus-td-empty {
+  display: none !important;
+}
+
+/* StatusStrip inferior */
+:root[data-ui-theme="classico"] .nexus-grid-statusbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background-color: var(--erp-surface-alt);
+  border: 1px solid var(--erp-border) !important;
+  border-radius: 0 !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11.5px;
+  color: var(--erp-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+:root[data-ui-theme="classico"] .nexus-statusbar-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 6. SCROLLBARS ADAPTADAS AO TEMA (LIGHT & DARK) */
+:root[data-ui-theme="classico"] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--erp-scroll-thumb) var(--erp-scroll-track);
+}
+
+:root[data-ui-theme="classico"] *::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root[data-ui-theme="classico"] *::-webkit-scrollbar-track {
+  background: var(--erp-scroll-track);
+}
+
+:root[data-ui-theme="classico"] *::-webkit-scrollbar-thumb {
+  background-color: var(--erp-scroll-thumb);
+  border: 1px solid var(--erp-border);
+}
+
+/* 7. EDIÇÃO INLINE PADRÃO MDI */
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing td.nexus-row-header::after {
+  content: "✎" !important;
+  font-size: 11px !important;
+  color: var(--erp-primary) !important;
+  font-weight: 700;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-new-row.nexus-inline-editing td.nexus-row-header::after {
+  content: "*" !important;
+  font-size: 14px !important;
+  color: #16a34a !important;
+  font-weight: 700;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing td:not(.nexus-row-header) {
+  height: 25px !important;
+  padding: 1px 2px !important;
+  background-color: var(--erp-surface) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing input:not([type="checkbox"]),
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing select {
+  width: 100% !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 5px !important;
+  margin: 0 !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 12.5px !important;
+  color: var(--erp-text) !important;
+  background-color: var(--erp-surface) !important;
+  border: 1px solid var(--erp-primary) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing input.nexus-inline-readonly,
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing input[readonly],
+:root[data-ui-theme="classico"] .nexus-table tbody tr.nexus-inline-editing select[disabled] {
+  background-color: var(--erp-surface-alt) !important;
+  color: var(--erp-text-muted) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-style: solid !important;
+  font-weight: 400 !important;
+}
+
+/* 8. DRAWER LATERAL & FOOTER */
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-slaves-pane,
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-drawer-content {
+  background: var(--erp-bg) !important;
+  padding: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-slaves-pane {
+  border-left: 1px solid var(--erp-border) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-drawer-header {
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  padding: 8px 12px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-drawer-content > .nexus-node-block > .nexus-master-pane > .nexus-pane-header {
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-pane-filterbar,
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-table-wrap,
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-grid-statusbar {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nested-drawer .nexus-grid-statusbar {
+  border-bottom: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-app-footer {
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-top: 1px solid var(--erp-border) !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11.5px;
+}
+
+:root[data-ui-theme="classico"] .nexus-footer-theme-btn {
+  border-radius: 0 !important;
+  border-color: var(--erp-border) !important;
+  background: var(--erp-surface) !important;
+  color: var(--erp-text) !important;
+  padding: 1px 8px;
+}
+/* Remove destaque vermelho dos chips de lookup na grade */
+:root[data-ui-theme="classico"] .nexus-table .nexus-lookup-chip {
+  background: var(--erp-surface-alt) !important;
+  color: var(--erp-text) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: 2px !important;
+  padding: 1px 6px !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+}
+/* Skeleton shimmer para atualização cirúrgica de linha única */
+@keyframes nexus-row-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.nexus-table tbody tr.is-row-updating td:not(.nexus-row-header) {
+  position: relative;
+  color: transparent !important;
+  user-select: none;
+  pointer-events: none;
+}
+
+.nexus-table tbody tr.is-row-updating td:not(.nexus-row-header) * {
+  visibility: hidden !important;
+}
+
+.nexus-table tbody tr.is-row-updating td:not(.nexus-row-header)::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 50%;
+  height: 12px;
+  transform: translateY(-50%);
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.18) 25%,
+    rgba(148, 163, 184, 0.38) 50%,
+    rgba(148, 163, 184, 0.18) 75%
+  );
+  background-size: 200% 100%;
+  animation: nexus-row-shimmer 1.1s ease-in-out infinite;
+}
+
+:root[data-ui-theme="classico"] .nexus-table tbody tr.is-row-updating td:not(.nexus-row-header)::after {
+  left: 6px;
+  right: 6px;
+  height: 10px;
+  border-radius: 2px;
+}
+:root[data-ui-theme="classico"] .nexus-kbd,
+:root[data-ui-theme="classico"] .nexus-btn-page {
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-ui-theme="classico"][data-color-scheme="dark"] .nexus-kbd,
+:root[data-ui-theme="classico"][data-color-scheme="dark"] .nexus-btn-page {
+  box-shadow: none;
+  background: #2b2b2b;
+  border-color: #454545;
+  color: #e5e7eb;
+}
+:root[data-ui-theme="classico"] .nexus-master-pane.is-focused-pane {
+  outline: 1px solid var(--erp-primary, #0078d7);
+  outline-offset: -1px;
+}
+
+:root[data-ui-theme="classico"] .nexus-master-pane.is-focused-pane > .nexus-self-tab-bar {
+  background: rgba(0, 120, 215, 0.08);
+}

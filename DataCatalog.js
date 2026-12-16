@@ -1,5 +1,5 @@
 /**
- * Nexus ERP - DataCatalog v5.0 (Motor Declarativo XML Puro)
+ * Nexus ERP - DataCatalog v5.4 (Motor Declarativo XML Puro)
  * Alimentado 100% pelas definições de <Entidades> no Catalogo.xml.
  */
 window.DataCatalog = window.DataCatalog || (() => {
@@ -88,6 +88,7 @@ window.DataCatalog = window.DataCatalog || (() => {
 
       const selectJoinEl = entEl.querySelector(':scope > SelectJoin');
       const sincroniaEl = entEl.querySelector(':scope > Sincronia');
+      const salvarRelacionalEls = Array.from(entEl.querySelectorAll(':scope > SalvarRelacional'));
 
       const ent = {
         id,
@@ -101,7 +102,11 @@ window.DataCatalog = window.DataCatalog || (() => {
         somenteLeitura: parseBool(entEl.getAttribute('somenteLeitura'), false),
         selectJoin: selectJoinEl ? selectJoinEl.textContent.trim() : (entEl.getAttribute('selectJoin') || '*'),
         aoSalvar: parseLista(entEl.getAttribute('aoSalvar')),
-        colunas: {}
+        salvamentosRelacionais: [],
+        colunas: {},
+        limite: entEl.getAttribute('limite') ? Number(entEl.getAttribute('limite')) : undefined,
+        filtroContexto: entEl.getAttribute('filtroContexto') || '',
+
       };
 
       if (sincroniaEl) {
@@ -114,6 +119,22 @@ window.DataCatalog = window.DataCatalog || (() => {
         };
       }
 
+      salvarRelacionalEls.forEach((relEl) => {
+        const tabelaAlvo = relEl.getAttribute('tabelaAlvo') || relEl.getAttribute('relacao');
+        const relacao = relEl.getAttribute('relacao') || tabelaAlvo;
+        if (!tabelaAlvo || !relacao) return;
+
+        ent.salvamentosRelacionais.push({
+          relacao,
+          tabelaAlvo,
+          chavePrimariaAlvo: relEl.getAttribute('chavePrimariaAlvo') || 'id',
+          chaveEstrangeiraVinculo: relEl.getAttribute('chaveEstrangeiraVinculo') || `${relacao.replace(/s$/, '')}_id`,
+          campos: parseLista(relEl.getAttribute('campos')),
+          campoUnicoPorPai: relEl.getAttribute('campoUnicoPorPai') || '',
+          excluirOrfao: parseBool(relEl.getAttribute('excluirOrfao'), false)
+        });
+      });
+
       entEl.querySelectorAll(':scope > Permissoes > Regra').forEach((regraEl) => {
         const acoes = parseLista(regraEl.getAttribute('acao'));
         const avaliador = criarAvaliadorExpressao(regraEl.getAttribute('condicao'));
@@ -123,14 +144,12 @@ window.DataCatalog = window.DataCatalog || (() => {
           if (acao === 'excluir') ent.podeExcluir = (row, parentRow) => Boolean(avaliador(row, parentRow));
         });
       });
-
       entEl.querySelectorAll(':scope > Colunas > Coluna').forEach((colEl) => {
         const colId = colEl.getAttribute('id');
         if (!colId) return;
         const tipo = colEl.getAttribute('tipo') || 'string';
         const calcEl = colEl.querySelector(':scope > Calcular');
         const mascCondEl = colEl.querySelector(':scope > MascaraCondicional');
-        
 
         const colMeta = {
           label: colEl.getAttribute('label') || colId,
@@ -146,6 +165,7 @@ window.DataCatalog = window.DataCatalog || (() => {
           validacao: colEl.getAttribute('validacao') || '',
           dominioGrupo: colEl.getAttribute('dominioGrupo') || '',
           relacao: colEl.getAttribute('relacao') || '',
+          relacaoEditavel: parseBool(colEl.getAttribute('relacaoEditavel'), false),
           relacaoFiltro: parseFiltroRelacao(colEl.getAttribute('relacaoFiltro')),
           campoDestino: colEl.getAttribute('campoDestino') || '',
           configKey: colEl.getAttribute('configKey') || '',
@@ -178,6 +198,7 @@ window.DataCatalog = window.DataCatalog || (() => {
       ENTIDADES[id] = ent;
     });
   }
+
   function obterEntidade(entidadeId) {
     return ENTIDADES[entidadeId] || null;
   }

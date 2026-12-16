@@ -1,0 +1,434 @@
+/* ==========================================================================
+   CASCATA DE ALTURA TOTAL (.NET DOCK = FILL) - NEXUS ERP
+   ========================================================================== */
+
+/* 1. Propaga 100% da altura por todos os wrappers do ScreenBuilderEngine */
+#app-screen-container,
+.nexus-tree-split,
+.nexus-tree-pane,
+.nexus-nested-tabs,
+.nexus-nested-tabs-body,
+.nexus-tab-panel.is-active,
+.nexus-node-block,
+.nexus-master-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.nexus-tree-pane,
+.nexus-nested-tabs,
+.nexus-nested-tabs-body,
+.nexus-tab-panel.is-active,
+.nexus-node-block,
+.nexus-master-pane {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+/* Mantém o split horizontal lado a lado */
+.nexus-tree-split.is-horizontal {
+  flex-direction: row;
+}
+
+/* 2. Ajuste das margens laterais internas (mais enxutas estilo desktop) */
+.nexus-master-pane {
+  padding: 0 !important;
+  background-color: #f4f6f9;
+}
+
+.nexus-pane-header,
+.nexus-pane-filterbar {
+  flex-shrink: 0;
+  padding: 6px 8px 4px 8px;
+}
+
+.nexus-pane-body {
+  flex: 1 1 auto !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: #e6eaef !important;
+  border-top: 1px solid #9eb0c2;
+}
+
+/* Remove borda superior duplicada quando .nexus-table-wrap estiver dentro */
+.nexus-pane-body > .nexus-table-wrap {
+  border-top: none !important;
+  background-color: #e6eaef !important;
+}
+
+/* Evita que estados vazios ou spinners fiquem com fundo branco */
+.nexus-pane-body > .nexus-empty-state {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e6eaef !important;
+  color: #4b5563;
+  margin: 0;
+}
+
+/* 3. Área da tabela preenchendo 100% do height mesmo vazia */
+.nexus-table-wrap {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: auto;
+  border: 1px solid #9eb0c2;
+  background-color: #e6eaef; /* Fundo cinza clássico DataGridView vazio */
+  outline: none;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 12.5px;
+  color: #1e1e1e;
+}
+
+.nexus-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  background-color: #ffffff;
+}
+
+/* Cabeçalho fixo */
+.nexus-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 27px;
+  padding: 0 8px;
+  background: linear-gradient(180deg, #f9fafb 0%, #e4e8ee 100%);
+  color: #1f2937;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: left;
+  border-right: 1px solid #b4c0ce;
+  border-bottom: 1px solid #9eb0c2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Células de dados e mensagem vazia */
+.nexus-table tbody td {
+  height: 25px;
+  padding: 2px 8px;
+  border-right: 1px solid #d5dce4;
+  border-bottom: 1px solid #d5dce4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+.nexus-table tbody td.nexus-td-empty {
+  height: 30px;
+  background-color: #ffffff;
+  color: #5a6577;
+  font-style: italic;
+}
+
+/* 4. Barra de status fixa no rodapé sem quebrar linha */
+.nexus-grid-statusbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px;
+  background-color: #eef1f5;
+  border: 1px solid #9eb0c2;
+  border-top: none;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11.5px;
+  color: #374151;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nexus-statusbar-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #6b7280;
+}
+/* ==========================================================================
+   REMOÇÃO DOS ESPAÇOS LATERAIS E INFERIORES (ENCAIXE TOTAL NO PAINEL)
+   ========================================================================== */
+
+.nexus-node-block,
+.nexus-master-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+}
+
+/* Barra superior (Toolbar e Filterbar) alinhada às bordas */
+.nexus-pane-header,
+.nexus-pane-filterbar {
+  flex-shrink: 0;
+  padding: 6px 6px !important;
+  margin: 0 !important;
+}
+
+/* Corpo do painel SEM margens laterais ou inferiores */
+.nexus-pane-body {
+  flex: 1 1 auto !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Grade encostada nas bordas esquerda, direita e superior da área de dados */
+/* ==========================================================================
+   BORDA EXTERNA ESTILO .NET DATAGRIDVIEW (SEM ESPAÇOS VAZIOS)
+   ========================================================================== */
+
+/* Contorno superior e lateral da área da grade */
+.nexus-table-wrap {
+  flex: 1 1 auto !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  border: 1px solid #9eb0c2 !important;
+  border-bottom: none !important; /* A linha divisória fica no topo da statusbar */
+  border-radius: 0 !important;
+  background-color: #e6eaef;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+/* Destaque azul clássico ao focar na grade para navegar com setas */
+.nexus-table-wrap:focus {
+  border-color: #0078d4 !important;
+}
+
+/* Contorno lateral e inferior da barra de status fechando a caixa */
+.nexus-grid-statusbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background-color: #eef1f5;
+  border: 1px solid #9eb0c2 !important;
+  border-radius: 0 !important;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 11.5px;
+  color: #374151;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Evita borda direita dupla na última coluna quando a tabela preenche 100% */
+.nexus-table thead th:last-child,
+.nexus-table tbody td:last-child {
+  border-right: none;
+}
+/* ==========================================================================
+   CORREÇÃO DEFINITIVA DA BARRA DE ABAS TRANSPARENTE (ESTILO TABCONTROL .NET)
+   ========================================================================== */
+
+/* 1. Torna o contêiner externo transparente para revelar o fundo da página (#f1f5f9) */
+.nexus-master-pane.has-self-tab {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* 2. Garante que a faixa da barra de abas seja 100% transparente */
+.nexus-slaves-tabs,
+.nexus-self-tab-bar {
+  display: flex;
+  align-items: flex-end;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 3. Aba ativa branca com borda conectada ao painel abaixo */
+.nexus-slaves-tabs .nexus-tab-btn.is-active,
+.nexus-self-tab-bar .nexus-tab-btn.is-active {
+  background-color: #ffffff !important;
+  border-top: 1px solid #9eb0c2 !important;
+  border-left: 1px solid #9eb0c2 !important;
+  border-right: 1px solid #9eb0c2 !important;
+  border-bottom: 1px solid #ffffff !important;
+  margin-bottom: -1px !important;
+  position: relative;
+  z-index: 10 !important;
+}
+
+/* 4. O painel branco começa SOMENTE abaixo da aba (na toolbar e filterbar) */
+.nexus-master-pane.has-self-tab > .nexus-pane-header,
+.nexus-master-pane.has-self-tab > .nexus-pane-filterbar {
+  background-color: #ffffff !important;
+  border-left: 1px solid #9eb0c2 !important;
+  border-right: 1px solid #9eb0c2 !important;
+}
+
+/* Aplica borda superior fechando a caixa da toolbar logo abaixo da aba */
+.nexus-master-pane.has-self-tab > .nexus-pane-header {
+  border-top: 1px solid #9eb0c2 !important;
+}
+/* ==========================================================================
+   EDIÇÃO INLINE PADRÃO MDI / .NET DATAGRIDVIEW
+   ========================================================================== */
+
+/* 1. Coluna RowHeader exibe lápis (✎) na edição e sinal de mais (+) na inclusão */
+.nexus-table tbody tr.nexus-inline-editing td.nexus-row-header {
+  background-color: #dce6f2 !important;
+  padding: 0 !important;
+}
+
+.nexus-table tbody tr.nexus-inline-editing td.nexus-row-header::after {
+  content: "✎" !important;
+  font-size: 11px !important;
+  color: #005a9e !important;
+  font-weight: 700;
+}
+
+.nexus-table tbody tr.nexus-inline-new-row.nexus-inline-editing td.nexus-row-header::after {
+  content: "*" !important;
+  font-size: 14px !important;
+  color: #16a34a !important;
+  font-weight: 700;
+}
+
+/* 2. Células da linha em edição mantêm os exatos 25px de altura */
+.nexus-table tbody tr.nexus-inline-editing td:not(.nexus-row-header) {
+  height: 25px !important;
+  padding: 1px 2px !important;
+  background-color: #ffffff !important;
+  vertical-align: middle !important;
+}
+
+/* 3. Controles editáveis (Text, Select, Date, Number) estilo WinForms */
+.nexus-table tbody tr.nexus-inline-editing input:not([type="checkbox"]),
+.nexus-table tbody tr.nexus-inline-editing select {
+  width: 100% !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 5px !important;
+  margin: 0 !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+  font-size: 12.5px !important;
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border: 1px solid #0078d4 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+}
+
+.nexus-table tbody tr.nexus-inline-editing td.nexus-cell-num input {
+  text-align: right !important;
+  font-family: 'Consolas', 'Segoe UI', monospace !important;
+}
+
+.nexus-table tbody tr.nexus-inline-editing input:not([disabled]):focus,
+.nexus-table tbody tr.nexus-inline-editing select:not([disabled]):focus {
+  background-color: #fffef0 !important;
+  border-color: #004578 !important;
+}
+
+/* 4. Campos Readonly / Calculados / Virtuais (sem tracejado rosa) */
+.nexus-table tbody tr.nexus-inline-editing input.nexus-inline-readonly,
+.nexus-table tbody tr.nexus-inline-editing input[readonly],
+.nexus-table tbody tr.nexus-inline-editing select[disabled] {
+  background-color: #f3f5f8 !important;
+  color: #64748b !important;
+  border: 1px solid #cbd5e1 !important;
+  border-style: solid !important;
+  font-weight: 400 !important;
+  cursor: default !important;
+}
+
+/* 5. Checkbox centralizado (DataGridViewCheckBoxCell) */
+.nexus-inline-bool {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  height: 22px;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+/* 6. Lookup inline compacto dentro dos 22px */
+.nexus-table tbody tr.nexus-inline-editing .nexus-lookup-field {
+  min-height: 22px !important;
+  height: 22px !important;
+  min-width: 0 !important;
+  border: 1px solid #0078d4 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+.nexus-table tbody tr.nexus-inline-editing .nexus-lookup-quick-search {
+  height: 20px !important;
+  border: none !important;
+  padding: 0 4px !important;
+}
+
+.nexus-table tbody tr.nexus-inline-editing .nexus-lookup-trigger {
+  height: 20px !important;
+  padding: 0 6px !important;
+  border-radius: 0 !important;
+}
+/* ==========================================================================
+   REDIMENSIONAMENTO DE COLUNAS ESTILO .NET DATAGRIDVIEW
+   ========================================================================== */
+
+.nexus-table {
+  width: max-content !important;
+  min-width: 100% !important;
+  table-layout: fixed !important;
+}
+
+.nexus-table thead th {
+  position: sticky;
+  top: 0;
+  overflow: visible; /* Permite que a alça de 6px fique exatamente sobre a divisória */
+}
+
+.nexus-th-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 4px;
+}
+
+/* Área sensível de 6px na borda direita do cabeçalho */
+.nexus-col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 10;
+  user-select: none;
+  touch-action: none;
+}
+
+.nexus-col-resizer:hover,
+.nexus-col-resizer.is-resizing {
+  background-color: #0078d4;
+}

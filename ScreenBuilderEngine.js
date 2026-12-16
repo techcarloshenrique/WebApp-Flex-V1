@@ -1,22 +1,12 @@
 /**
- * Nexus ERP - ScreenBuilderEngine.js (v5.2.5)
- * Motor declarativo: Lotes, Paginação Híbrida, Cache, URL State, Teclado, AbortController e Lazy Tabs
+ * Nexus ERP - ScreenBuilderEngine.js (v5.4)
+ * Motor de renderização declarativa com importação modular XML, Lazy Loading real em abas e modo="template"
  * Padrão: JavaScript Vanilla (IIFE)
  */
 (function (window) {
   'use strict';
 
   const _templateCache = new Map();
-  const _dadosCache = new Map();
-
-  function _invalidarCacheTela(recursoOuEntidade) {
-    if (!recursoOuEntidade) return;
-    for (const key of _dadosCache.keys()) {
-      if (key.startsWith(`${recursoOuEntidade}:`)) {
-        _dadosCache.delete(key);
-      }
-    }
-  }
 
   function _escapeHtml(str) {
     if (str === null || str === undefined) return '';
@@ -46,28 +36,43 @@
     current[parts[parts.length - 1]] = value;
   }
 
+  // Dispara o skeleton imediatamente na linha ativa do(s) mestre(s) antes mesmo do banco responder
+  document.addEventListener('nexus:grid-row-updating', (e) => {
+    const { origem } = e.detail || {};
+    if (!origem) return;
+
+    const alvos = window.DataCatalog?.obterAlvosRefresh?.(origem) || [];
+    alvos.forEach((recurso) => {
+      const instAlvo = window.ScreenBuilderEngine?.instancias?.[recurso];
+      instAlvo?.marcarLinhaAtualizando?.(true);
+    });
+  });
+
   document.addEventListener('nexus:grid-refresh', async (e) => {
     const { recurso, origem, manterSelecao } = e.detail || {};
     if (!recurso) return;
 
-    _invalidarCacheTela(recurso);
-
     const instanciaAlvo = window.ScreenBuilderEngine?.instancias?.[recurso];
     if (!instanciaAlvo) return;
 
+    // Quando o refresh vem de uma tela filha (origem), atualiza APENAS a linha ativa do mestre
+    if (origem && manterSelecao && typeof instanciaAlvo.atualizarRegistroUnico === 'function') {
+      const idAtivo = instanciaAlvo.state.registroAtivo?.[instanciaAlvo.schema.chavePrimaria];
+      if (idAtivo !== null && idAtivo !== undefined && idAtivo !== '') {
+        await instanciaAlvo.atualizarRegistroUnico(idAtivo);
+        return;
+      }
+    }
+
     if (manterSelecao && typeof instanciaAlvo.recarregarPreservandoSelecao === 'function') {
-      await instanciaAlvo.recarregarPreservandoSelecao(origem);
-      const idAtual = instanciaAlvo.state.registroAtivo
-        ? instanciaAlvo.state.registroAtivo[instanciaAlvo.schema.chavePrimaria]
-        : null;
-      await instanciaAlvo.notificarFilhas(idAtual, false, false, origem);
+      await instanciaAlvo.recarregarPreservandoSelecao(origem, Boolean(origem));
     } else if (typeof instanciaAlvo.carregarDados === 'function') {
-      await instanciaAlvo.carregarDados(instanciaAlvo.state.chavePai, false, true, true);
+      await instanciaAlvo.carregarDados(instanciaAlvo.state.chavePai, false, true);
     }
   });
 
   const ScreenBuilderEngine = {
-    version: '5.2.5',
+    version: '5.4.0',
     instancias: {},
     menuConfig: null,
     catalogoDoc: null,
@@ -75,93 +80,11 @@
     telasMap: {},
     opcoesGlobais: {},
     STORAGE_LAYOUT_KEY: 'nexus_layout_splits_v1',
-    _telaFocadaId: null,
-    _tecladoVinculado: false,
 
     limparCacheTemplates() {
       _templateCache.clear();
     },
 
-    limparCacheDados(telaId = null) {
-      if (telaId) _invalidarCacheTela(telaId);
-      else _dadosCache.clear();
-    },
-
-    _lerEstadoURL() {
-      const hashBruto = window.location.hash || '';
-      const [rotaParte, queryParte] = hashBruto.split('?');
-      const params = new URLSearchParams(queryParte || '');
-      return {
-        rota: rotaParte || '',
-        id: params.get('id') || null,
-        aba: params.get('aba') || null,
-        drawer: params.get('drawer') === '1'
-      };
-    },
-
-    _atualizarEstadoURL({ rota, id, aba, drawer } = {}, criarHistorico = false) {
-      const atual = this._lerEstadoURL();
-      const novaRota = rota !== undefined ? rota : atual.rota;
-      if (!novaRota) return;
-
-      const params = new URLSearchParams();
-      const finalId = id !== undefined ? id : atual.id;
-      const finalAba = aba !== undefined ? aba : atual.aba;
-      const finalDrawer = drawer !== undefined ? drawer : atual.drawer;
-
-      if (finalId) params.set('id', String(finalId));
-      if (finalAba) params.set('aba', String(finalAba));
-      if (finalDrawer) params.set('drawer', '1');
-
-      const queryStr = params.toString();
-      const novoHash = queryStr ? `${novaRota}?${queryStr}` : novaRota;
-      if (window.location.hash === novoHash) return;
-
-      if (criarHistorico) history.pushState(null, '', novoHash);
-      else history.replaceState(null, '', novoHash);
-    },
-
-    _vincularNavegacaoTeclado() {
-      if (this._tecladoVinculado) return;
-      this._tecladoVinculado = true;
-
-      document.addEventListener('pointerdown', (e) => {
-        const pane = e.target.closest('[data-screen-id]');
-        if (pane?.dataset?.screenId) {
-          this._telaFocadaId = pane.dataset.screenId;
-        }
-      }, true);
-
-      document.addEventListener('keydown', async (e) => {
-        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-
-        const tag = document.activeElement?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) return;
-        if (window.FormModalEngine?.estaAberto?.() || document.querySelector('.nexus-lookup-overlay')) return;
-
-        let instAlvo = this._telaFocadaId ? this.instancias[this._telaFocadaId] : null;
-        if (!instAlvo || instAlvo.schema.modo === 'formulario' || instAlvo.schema.modo === 'template') {
-          instAlvo = Object.values(this.instancias).find((i) => !i.schema.mestreId && i.schema.modo !== 'formulario' && i.schema.modo !== 'template');
-        }
-        if (!instAlvo || window.ScreenInlineCrud?.estaEditando?.(instAlvo.schema.id)) return;
-
-        const lista = instAlvo.state.registros || [];
-        if (lista.length === 0) return;
-
-        e.preventDefault();
-        const pk = instAlvo.schema.chavePrimaria;
-        const idxAtual = instAlvo.state.registroAtivo
-          ? lista.findIndex((r) => r[pk] === instAlvo.state.registroAtivo[pk])
-          : -1;
-
-        const delta = e.key === 'ArrowDown' ? 1 : -1;
-        const proximoIdx = idxAtual === -1 ? 0 : Math.min(Math.max(0, idxAtual + delta), lista.length - 1);
-        if (proximoIdx === idxAtual) return;
-
-        const drawerAberto = Boolean(document.querySelector(`[data-drawer-for="${instAlvo.schema.id}"].drawer-open`));
-        await instAlvo.selecionarPorIndice(proximoIdx, drawerAberto);
-      });
-    },
     obterLayoutsSalvos() {
       try {
         const bruto = localStorage.getItem(this.STORAGE_LAYOUT_KEY);
@@ -201,7 +124,11 @@
       const menuUrl = opcoes.menuUrl || 'Menu.xml';
       const catalogoUrl = opcoes.catalogoUrl || 'Catalogo.xml';
 
-      const [respMenu, respCat] = await Promise.all([fetch(menuUrl), fetch(catalogoUrl)]);
+      const [respMenu, respCat] = await Promise.all([
+        fetch(menuUrl, { cache: 'no-cache' }),
+        fetch(catalogoUrl, { cache: 'no-cache' })
+      ]);
+
       if (!respMenu.ok) throw new Error(`[ScreenBuilderEngine] Falha ao carregar ${menuUrl}`);
       if (!respCat.ok) throw new Error(`[ScreenBuilderEngine] Falha ao carregar ${catalogoUrl}`);
 
@@ -217,15 +144,14 @@
       }
 
       this._indexarCatalogo();
+
       window.ContextMenuBridge?.vincularGlobal(this.catalogoDoc);
 
       if (typeof opcoes.onMenuCarregado === 'function') {
-        opcoes.onMenuCarregado(this.menuConfig);
+        await opcoes.onMenuCarregado(this.menuConfig);
       }
 
-      this._vincularNavegacaoTeclado();
       window.addEventListener('hashchange', () => this.navegarParaRotaAtual());
-      window.addEventListener('popstate', () => this.navegarParaRotaAtual());
       await this.navegarParaRotaAtual();
     },
 
@@ -245,7 +171,6 @@
       }
       return doc;
     },
-
     async _resolverImportacoesXML(docPrincipal, urlOrigem = 'Catalogo.xml', visitados = new Set()) {
       visitados.add(urlOrigem);
       const rootPrincipal = docPrincipal.documentElement;
@@ -292,6 +217,7 @@
       }
       return docPrincipal;
     },
+
     _indexarCatalogo() {
       this.telasMap = {};
 
@@ -308,6 +234,7 @@
         if (meta.tipo === 'email') return 'email';
         if (meta.tipo === 'phone') return 'tel';
         if (meta.tipo === 'boolean') return 'select';
+
         return 'text';
       };
 
@@ -321,13 +248,14 @@
           const todasCols = window.DataCatalog.obterColunas(entidadeId);
           return listaIdsAttr.map((colId) => {
             const col = todasCols.find((c) => c.id === colId) || { id: colId, label: colId };
-            const ehExterno = Boolean(col.relacao || col.calcular || col.virtual);
+            const ehRelacaoEditavel = Boolean(col.relacaoEditavel);
+            const ehExterno = Boolean((!ehRelacaoEditavel && col.relacao) || col.calcular || col.virtual);
             return {
               ...col,
               nome: col.id,
               titulo: col.label || col.id,
               virtual: ehExterno,
-              somenteLeitura: telaSomenteLeitura || ehExterno || Boolean(col.somenteLeitura)
+              somenteLeitura: telaSomenteLeitura || Boolean(col.somenteLeitura || (!ehRelacaoEditavel && col.relacao) || col.calcular),
             };
           });
         }
@@ -355,12 +283,12 @@
         });
 
         if (camposXml.length > 0 || !window.DataCatalog || !entidadeId) return camposXml;
-
         return window.DataCatalog.obterColunas(entidadeId)
           .filter((col) => modo === 'formulario' || col.visivel !== false)
           .map((col) => {
             const colXmlNode = this.catalogoDoc?.querySelector(`Entidade[id="${entidadeId}"] Coluna[id="${col.id}"]`);
             const maxVisivelAttr = colXmlNode?.getAttribute('lookupMaxVisivel') || col.lookupMaxVisivel || 0;
+            const ehRelacaoEditavel = Boolean(col.relacaoEditavel);
 
             return {
               ...col,
@@ -369,8 +297,8 @@
               titulo: col.label,
               tipo: mapearTipo(col),
               obrigatorio: Boolean(col.fixa),
-              somenteLeitura: telaSomenteLeitura || Boolean(col.somenteLeitura || col.relacao || col.calcular),
-              virtual: Boolean(col.calcular || col.relacao),
+              somenteLeitura: telaSomenteLeitura || Boolean(col.somenteLeitura || (!ehRelacaoEditavel && col.relacao) || col.calcular),
+              virtual: Boolean(col.calcular || (!ehRelacaoEditavel && col.relacao)),
               calcular: typeof col.calcular === 'function' ? col.calcular : null,
               largura: col.largura || '',
               relacao: col.relacao || '',
@@ -385,6 +313,7 @@
           });
       };
 
+
       this.catalogoDoc.querySelectorAll('Catalogo > Tela').forEach((tEl) => {
         const id = tEl.getAttribute('id');
         if (!id) return;
@@ -394,8 +323,6 @@
         const comportamento = (tEl.getAttribute('comportamento') || entMeta?.comportamento || 'inline').toLowerCase().trim();
         const templateCardEl = tEl.querySelector(':scope > TemplateCard');
         const templateEl = tEl.querySelector(':scope > Template');
-        const loteAttr = parseInt(tEl.getAttribute('loteRenderizacao') || tEl.getAttribute('paginacao'), 10);
-
         this.telasMap[id] = {
           id,
           entidadeId,
@@ -408,7 +335,6 @@
           chavePrimaria: tEl.getAttribute('chavePrimaria') || entMeta?.chavePrimaria || 'id',
           chaveEstrangeira: tEl.getAttribute('chaveEstrangeira') || entMeta?.chaveEstrangeira || '',
           carregamento: (tEl.getAttribute('carregamento') || 'imediato').toLowerCase().trim(),
-          loteRenderizacao: Number.isFinite(loteAttr) && loteAttr > 0 ? loteAttr : 60,
           modo,
           comportamento,
           somenteLeitura: tEl.getAttribute('somenteLeitura') === 'true',
@@ -421,7 +347,10 @@
           filtrosAberto: tEl.getAttribute('filtrosAberto') === 'true',
           campos: resolverCampos(tEl, entidadeId, modo),
           contextMenu: window.ContextMenuBridge?.lerConfigXML(tEl) || null,
-          filhas: []
+          filhas: [],
+          limite: tEl.getAttribute('limite') ? Number(tEl.getAttribute('limite')) : entMeta?.limite,
+          filtroContexto: tEl.getAttribute('filtroContexto') || entMeta?.filtroContexto || '',
+
         };
       });
 
@@ -445,6 +374,7 @@
         }
       }
     },
+
     _parseMenuXML(xmlString) {
       const doc = this._parseDocXML(xmlString, 'Menu.xml');
       const root = doc.querySelector('Menu');
@@ -491,14 +421,9 @@
 
     async navegarParaRotaAtual() {
       if (!this.menuConfig || !this.catalogoDoc) return;
-
-      const estadoUrl = this._lerEstadoURL();
-      const itemMenu = this.menuConfig.itensMap[estadoUrl.rota] || this.menuConfig.itensMap[this.menuConfig.telaPadrao];
+      const hashAtual = window.location.hash;
+      const itemMenu = this.menuConfig.itensMap[hashAtual] || this.menuConfig.itensMap[this.menuConfig.telaPadrao];
       if (!itemMenu) return;
-
-      if (!estadoUrl.rota) {
-        this._atualizarEstadoURL({ rota: itemMenu.rota }, false);
-      }
 
       const schemaRaiz = this.telasMap[itemMenu.id];
       const seletor = this.opcoesGlobais.container || '#app-screen-container';
@@ -514,34 +439,13 @@
         this.opcoesGlobais.onAntesDeMontar(itemMenu);
       }
 
-      Object.values(this.instancias).forEach((inst) => {
-        inst?._desconectarScrollObserver?.();
-        inst?._abortarRequisicoes?.();
-      });
       this.instancias = {};
-      this._telaFocadaId = schemaRaiz.id;
-
       Object.keys(this.telasMap).forEach((telaId) => {
         window.FilterBarManager?.obter(`fb-${telaId}`)?.destruir();
       });
 
       container.innerHTML = '';
       await this._montarArvoreTela(container, schemaRaiz, null, true);
-
-      const instRaiz = this.instancias[schemaRaiz.id];
-      if (instRaiz && estadoUrl.id) {
-        const idxAlvo = instRaiz.state.registros.findIndex(
-          (r) => String(r[schemaRaiz.chavePrimaria]) === String(estadoUrl.id)
-        );
-        if (idxAlvo >= 0) {
-          await instRaiz.selecionarPorIndice(idxAlvo, estadoUrl.drawer);
-        }
-      }
-
-      if (estadoUrl.aba) {
-        const btnAba = container.querySelector(`.nexus-tab-btn[data-target="${estadoUrl.aba}"]`);
-        btnAba?.click();
-      }
     },
 
     async _montarArvoreTela(containerAlvo, schema, chavePaiValor, ehRaiz = true) {
@@ -588,7 +492,6 @@
           : `1 1 ${pctPadrao}`;
         aplicarFlexInicial(paneMestre, 0, flexMestre);
         wrap.appendChild(paneMestre);
-
         let paneAnterior = paneMestre;
 
         for (let i = 0; i < listaFilhas.length; i++) {
@@ -633,6 +536,7 @@
         await this.instancias[schema.id].carregarDados(chavePaiValor, true, false);
       }
     },
+
     _inserirSplitter(container, direcao, paneAnt, paneSeg) {
       const splitter = document.createElement('div');
       splitter.className = `nexus-splitter is-${direcao}`;
@@ -725,30 +629,28 @@
         await this._montarArvoreTela(panelFilha, filha, null, false);
       }
 
+      // Lazy Loading real: dispara carga das instâncias pendentes somente ao ativar a aba
       tabsWrap.querySelectorAll('.nexus-tab-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const alvo = btn.dataset.target;
           tabsWrap.querySelectorAll('.nexus-tab-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
           tabsWrap.querySelectorAll('.nexus-tab-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.panelId === alvo));
-          ScreenBuilderEngine._atualizarEstadoURL({ aba: alvo === schemaMestre.id ? null : alvo });
 
-          const instAlvo = ScreenBuilderEngine.instancias[alvo];
-          if (instAlvo && instAlvo.state.dirty) {
-            const opts = instAlvo.state._cargaPendenteOpts || {};
-            instAlvo.state.carregando = true;
-            await instAlvo.renderizar();
-            await instAlvo.carregarDados(
-              instAlvo.state.chavePai,
-              opts.propagarParaIrmas ?? true,
-              opts.forcarCarga ?? true,
-              opts.ignorarCache ?? false
-            );
-            instAlvo.state.carregando = false;
+          const panelAtivo = body.querySelector(`.nexus-tab-panel[data-panel-id="${alvo}"]`);
+          if (!panelAtivo) return;
+
+          const telasNoPainel = Array.from(panelAtivo.querySelectorAll('[data-screen-id]'))
+            .map((el) => this.instancias[el.dataset.screenId])
+            .filter(Boolean);
+
+          for (const inst of telasNoPainel) {
+            if (inst.state.pendenteCarga && !inst.state.carregando) {
+              await inst.carregarDados(inst.state.chavePai, true, true);
+            }
           }
         });
       });
     },
-
     async _montarGrupoDrawer(containerPai, mestreId, filhasDrawer) {
       if (getComputedStyle(containerPai).position === 'static') {
         containerPai.style.position = 'relative';
@@ -789,6 +691,7 @@
       `;
 
       containerPai.appendChild(drawer);
+
       const pane = drawer.querySelector('.nexus-slaves-pane');
       const resizer = drawer.querySelector('.nexus-drawer-resizer');
       const MIN_WIDTH = 380;
@@ -862,10 +765,7 @@
       drawer.querySelector('[data-drawer-next]')?.addEventListener('click', () => navegarMestre(1));
 
       drawer.querySelectorAll('[data-close-drawer]').forEach((el) => {
-        el.addEventListener('click', () => {
-          drawer.classList.remove('drawer-open');
-          ScreenBuilderEngine._atualizarEstadoURL({ drawer: false });
-        });
+        el.addEventListener('click', () => drawer.classList.remove('drawer-open'));
       });
 
       const content = drawer.querySelector('.nexus-drawer-content');
@@ -901,33 +801,27 @@
 
     _criarInstanciaNo(container, schema, chavePaiInicial) {
       const ehSobDemanda = schema.carregamento === 'sob-demanda' || schema.carregamento === 'sob-demenda';
+      const estaEmAbaOculta = () => {
+        const panel = container.closest('.nexus-tab-panel');
+        return Boolean(panel && !panel.classList.contains('is-active'));
+      };
+
       const state = {
         chavePai: chavePaiInicial,
         registroPai: null,
         registrosOriginais: [],
         registros: [],
-        totalRegistrosBanco: 0,
-        carregandoPagina: false,
         registroAtivo: null,
         filtrosAtivos: {},
-        pendenteCarga: ehSobDemanda && !schema.mestreId,
+        pendenteCarga: ehSobDemanda,
         carregando: false,
-        dirty: false,
         ordenacao: { campo: null, direcao: 'asc' },
-        renderBatch: { indiceAtual: 0, tamanhoLote: schema.loteRenderizacao || 60, renderizando: false }
-      };
-      let scrollObserver = null;
-      let abortControllerAtual = null;
-      const camposMapCache = new Map(schema.campos.map((c) => [c.nome, c]));
+        paginaAtual: 1,
+        totalRegistros: 0,
+        limitePagina: schema.limite !== undefined ? Number(schema.limite) : 500,
+        filtroServidorAtivo: false,
 
-      const _estaEmAbaInativa = () => {
-        const panel = container.closest('.nexus-tab-panel');
-        return Boolean(panel && !panel.classList.contains('is-active'));
       };
-
-      const temFiltrosAtivos = () => Object.values(state.filtrosAtivos || {}).some(
-        (v) => (typeof v === 'boolean' ? v === true : v !== '' && v !== null && v !== undefined)
-      );
       const obterValorCelula = (row, campo) => {
         if (!row || !campo) return '';
         if (typeof campo.calcular === 'function') return campo.calcular(row);
@@ -1009,9 +903,17 @@
         const { campo, direcao } = state.ordenacao;
         if (!campo || state.registros.length < 2) return;
         const fator = direcao === 'asc' ? 1 : -1;
+        const ehLookup = campo.tipo === 'lookup' || Boolean(campo.lookupEntidade);
+
+        const extrairComparavel = (row) => {
+          const val = obterValorCelula(row, campo);
+          if (ehLookup) return extrairTextoLookup(campo, val).join(', ');
+          return val;
+        };
+
         state.registros.sort((a, b) => {
-          const valA = obterValorCelula(a, campo);
-          const valB = obterValorCelula(b, campo);
+          const valA = extrairComparavel(a);
+          const valB = extrairComparavel(b);
           if (valA === valB) return 0;
           if (valA === null || valA === undefined || valA === '') return 1;
           if (valB === null || valB === undefined || valB === '') return -1;
@@ -1045,6 +947,7 @@
         const ro = c.somenteLeitura ? 'readonly' : '';
         return `<input type="text" name="${c.nome}" value="${_escapeHtml(val ?? '')}" class="nexus-input" ${ro} />`;
       };
+
       const renderizarTemplateNoBody = async (bodyEl) => {
         const rawHtml = await ScreenBuilderEngine.carregarTemplateHTML(schema);
         const orig = JSON.parse(JSON.stringify(state.registroAtivo || {}));
@@ -1103,254 +1006,156 @@
         };
         vincular();
       };
-
       const extrairTextoLookup = (campo, val) => {
         if (val === null || val === undefined || val === '') return [];
         let dados = val;
+
         if (typeof dados === 'string' && (dados.trim().startsWith('[') || dados.trim().startsWith('{'))) {
           try { dados = JSON.parse(dados); } catch (_) {}
         }
+
         const campoLabel = campo.lookupCampoExibicao || 'nome';
+
         if (Array.isArray(dados)) {
           return dados
             .map((item) => (typeof item === 'object' && item !== null ? (item[campoLabel] || item.nome || item.id) : item))
             .filter(Boolean)
             .map(String);
         }
+
         if (typeof dados === 'object' && dados !== null) {
           const texto = dados[campoLabel] || dados.nome || dados.id;
           return texto ? [String(texto)] : [];
         }
+
         return [String(dados)];
       };
 
-      const construirHtmlLinhaTabela = (row, idx) => {
-        const sel = state.registroAtivo && row[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria];
-        const colunasHtml = schema.campos.map((c) => {
-          const rawVal = obterValorCelula(row, c);
-          const estilo = c.largura ? ` style="min-width: ${c.largura};"` : '';
-          const ehExterno = Boolean(c.virtual || c.relacao || typeof c.calcular === 'function' || c.somenteLeitura);
-          const clsExterno = ehExterno ? ' class="nexus-cell-external"' : '';
-          const ehLookup = c.tipo === 'lookup' || Boolean(c.lookupEntidade);
-
-          if (ehLookup) {
-            const itens = extrairTextoLookup(c, rawVal);
-            const tooltipTexto = itens.join(', ').replace(/"/g, '&quot;');
-            const maxVisivel = Number(c.lookupMaxVisivel) || 0;
-            const visiveis = (maxVisivel > 0 && itens.length > maxVisivel) ? itens.slice(0, maxVisivel) : itens;
-            const restante = itens.length - visiveis.length;
-
-            let chipsHtml = visiveis
-              .map((nome) => `<span class="nexus-lookup-chip" style="margin-right:4px;">${_escapeHtml(nome)}</span>`)
-              .join('');
-            if (restante > 0) {
-              chipsHtml += `<span class="nexus-lookup-chip nexus-lookup-chip--more">+${restante}</span>`;
-            }
-            return `<td${clsExterno}${estilo} title="${tooltipTexto}">${chipsHtml}</td>`;
-          }
-          return `<td${clsExterno}${estilo} title="${String(rawVal ?? '').replace(/"/g, '&quot;')}">${formatarCelulaVisual(c, rawVal)}</td>`;
-        }).join('');
-        return `<tr data-idx="${idx}" class="${sel ? 'is-selected' : ''}">${colunasHtml}</tr>`;
-      };
-
-      const construirHtmlCard = (row, idx) => {
-        const sel = state.registroAtivo && row[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria];
-        let conteudo = '';
-        if (typeof schema.renderCard === 'function') {
-          conteudo = schema.renderCard(row, { obterValorCelula, formatarCelulaVisual, schema });
-        } else if (schema.templateCard) {
-          conteudo = schema.templateCard.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => {
-            const cObj = camposMapCache.get(k) || { nome: k };
-            const fmt = formatarCelulaVisual(cObj, obterValorCelula(row, cObj));
-            return fmt !== '' && fmt !== null && fmt !== undefined ? fmt : '—';
-          });
-        } else {
-          const [principal, ...resto] = schema.campos;
-          const tit = principal ? `<div class="nexus-card-title">${formatarCelulaVisual(principal, obterValorCelula(row, principal)) || '—'}</div>` : '';
-          const corpo = resto.map((c) => `<div class="nexus-card-field"><span class="nexus-card-label">${c.titulo}:</span><span class="nexus-card-value">${formatarCelulaVisual(c, obterValorCelula(row, c)) || '—'}</span></div>`).join('');
-          conteudo = `<header class="nexus-card-header">${tit}</header><div class="nexus-card-body">${corpo}</div>`;
-        }
-        return `<article data-idx="${idx}" class="nexus-record-card ${sel ? 'is-selected' : ''}">${conteudo}</article>`;
-      };
-
       const renderTabelaLista = (mensagemVazio) => {
-        const totalCols = Math.max(schema.campos.length, 1);
-        const linhasHtml = (state.registros.length === 0 && mensagemVazio)
-          ? `<tr><td colspan="${totalCols}" class="nexus-td-empty">${mensagemVazio}</td></tr>`
-          : '';
+        let linhasHtml = '';
+
+        if (state.registros.length > 0) {
+          linhasHtml = state.registros.map((row, idx) => {
+            const sel = state.registroAtivo && row[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria];
+            const colunasHtml = schema.campos.map((c) => {
+              const rawVal = obterValorCelula(row, c);
+              const estilo = c.largura ? ` style="width: ${c.largura}; min-width: ${c.largura};"` : '';
+              const ehExterno = Boolean(c.virtual || c.relacao || typeof c.calcular === 'function' || c.somenteLeitura);
+              const ehNumerico = c.tipo === 'number' || c.nome === schema.chavePrimaria;
+              const ehBooleano = c.tipo === 'boolean' || c.nome === 'principal' || c.nome === 'status';
+
+              const classes = [
+                ehExterno ? 'nexus-cell-external' : '',
+                ehNumerico ? 'nexus-cell-num' : '',
+                ehBooleano ? 'nexus-cell-bool' : ''
+              ].filter(Boolean).join(' ');
+              const clsAttr = classes ? ` class="${classes}"` : '';
+
+              const ehLookup = c.tipo === 'lookup' || Boolean(c.lookupEntidade);
+
+              if (ehLookup) {
+                const itens = extrairTextoLookup(c, rawVal);
+                const tooltipTexto = itens.join(', ').replace(/"/g, '&quot;');
+                const maxVisivel = Number(c.lookupMaxVisivel) || 0;
+
+                const visiveis = (maxVisivel > 0 && itens.length > maxVisivel)
+                  ? itens.slice(0, maxVisivel)
+                  : itens;
+                const restante = itens.length - visiveis.length;
+
+                let chipsHtml = visiveis
+                  .map((nome) => `<span class="nexus-lookup-chip" style="margin-right:4px;">${_escapeHtml(nome)}</span>`)
+                  .join('');
+
+                if (restante > 0) {
+                  chipsHtml += `<span class="nexus-lookup-chip nexus-lookup-chip--more">+${restante}</span>`;
+                }
+
+                return `<td${clsAttr}${estilo} title="${tooltipTexto}">${chipsHtml}</td>`;
+              }
+
+              return `<td${clsAttr}${estilo} title="${String(rawVal ?? '').replace(/"/g, '&quot;')}">${formatarCelulaVisual(c, rawVal)}</td>`;
+            }).join('');
+
+            return `<tr data-idx="${idx}" class="${sel ? 'is-selected' : ''}"><td class="nexus-row-header" aria-hidden="true"></td>${colunasHtml}</tr>`;
+          }).join('');
+        }
+
+        const storageColsKey = `nexus_grid_cols_${schema.id}`;
+        let largurasSalvas = {};
+        try {
+          largurasSalvas = JSON.parse(localStorage.getItem(storageColsKey) || '{}') || {};
+        } catch (_) {}
+
         const theadHtml = schema.campos.map((c) => {
           const ativo = state.ordenacao.campo?.nome === c.nome;
-          const seta = ativo ? (state.ordenacao.direcao === 'asc' ? ' ↑' : ' ↓') : '';
-          const estilo = c.largura ? ` style="min-width: ${c.largura};"` : '';
-          return `<th${estilo} data-sort-col="${c.nome}" class="is-sortable ${ativo ? 'is-sorted' : ''}">${c.titulo}<span class="nexus-sort-indicator">${seta}</span></th>`;
+          const seta = ativo ? (state.ordenacao.direcao === 'asc' ? ' ▲' : ' ▼') : '';
+          const larguraFinal = largurasSalvas[c.nome] || c.largura || '140px';
+          const estilo = ` style="width: ${larguraFinal}; min-width: ${larguraFinal};"`;
+          return `
+            <th${estilo} data-sort-col="${c.nome}" class="is-sortable ${ativo ? 'is-sorted' : ''}">
+              <span class="nexus-th-label">${c.titulo}<span class="nexus-sort-indicator">${seta}</span></span>
+              <span class="nexus-col-resizer" data-resize-col="${c.nome}" title="Arraste para redimensionar"></span>
+            </th>
+          `;
         }).join('');
-        return `<div class="nexus-table-wrap"><table class="nexus-table"><thead><tr>${theadHtml}</tr></thead><tbody>${linhasHtml}</tbody></table><div class="nexus-scroll-sentinela" style="display:none;align-items:center;justify-content:center;gap:8px;padding:10px;font-size:12px;color:#64748b;"></div></div>`;
+
+        const totalExibido = state.registros.length;
+        const totalBase = state.registrosOriginais.length;
+        const infoStatus = totalExibido === totalBase
+          ? `${totalExibido} registro(s)`
+          : `${totalExibido} de ${totalBase} registro(s)`;
+
+        const dicaAtalho = schema.mestreId
+          ? ''
+          : '<span class="nexus-statusbar-hint">Duplo clique para editar • Setas ↑↓ para navegar</span>';
+
+        return `
+          <div class="nexus-table-wrap">
+            <table class="nexus-table">
+              <thead>
+                <tr>
+                  <th class="nexus-row-header" aria-hidden="true"></th>
+                  ${theadHtml}
+                </tr>
+              </thead>
+              <tbody>${linhasHtml}</tbody>
+            </table>
+          </div>
+          <div class="nexus-grid-statusbar">
+            <span>${infoStatus}</span>
+            ${dicaAtalho}
+          </div>
+        `;
       };
 
       const renderListaCards = (mensagemVazio) => {
         if (state.registros.length === 0) return `<div class="nexus-empty-state">${mensagemVazio || ''}</div>`;
-        return `<div class="nexus-cards-grid"></div><div class="nexus-scroll-sentinela" style="display:none;align-items:center;justify-content:center;gap:8px;padding:10px;font-size:12px;color:#64748b;"></div>`;
-      };
-      const renderizarProximoLote = () => {
-        const rb = state.renderBatch;
-        if (rb.renderizando || rb.indiceAtual >= state.registros.length) return;
-        const ehModoCard = schema.modo === 'card' || schema.modo === 'cards';
-        const alvo = container.querySelector(ehModoCard ? '.nexus-cards-grid' : '.nexus-table tbody');
-        if (!alvo) return;
-
-        rb.renderizando = true;
-        const inicio = rb.indiceAtual;
-        const fim = Math.min(inicio + rb.tamanhoLote, state.registros.length);
-        const temp = document.createElement(ehModoCard ? 'div' : 'tbody');
-        let htmlBatch = '';
-
-        for (let i = inicio; i < fim; i++) {
-          htmlBatch += ehModoCard
-            ? construirHtmlCard(state.registros[i], i)
-            : construirHtmlLinhaTabela(state.registros[i], i);
-        }
-
-        temp.innerHTML = htmlBatch;
-        const frag = document.createDocumentFragment();
-        while (temp.firstChild) frag.appendChild(temp.firstChild);
-        alvo.appendChild(frag);
-
-        rb.indiceAtual = fim;
-        rb.renderizando = false;
-      };
-
-      const atualizarSentinelaVisual = (bodyEl, carregandoMais = false) => {
-        const sentinela = bodyEl?.querySelector('.nexus-scroll-sentinela');
-        if (!sentinela) return;
-
-        const totalAlvo = Math.max(state.totalRegistrosBanco || 0, state.registros.length);
-        const exibidos = state.renderBatch.indiceAtual;
-
-        if (carregandoMais) {
-          sentinela.style.display = 'flex';
-          sentinela.innerHTML = `<span style="width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:#2563eb;border-radius:50%;display:inline-block;animation:nexusSpin .7s linear infinite;"></span><span>Sincronizando registros (${exibidos} de ${totalAlvo})...</span>`;
-        } else if (exibidos < totalAlvo) {
-          sentinela.style.display = 'flex';
-          sentinela.innerHTML = `<span>Exibindo <strong>${exibidos}</strong> de <strong>${totalAlvo}</strong> — role para carregar mais</span>`;
-        } else {
-          sentinela.style.display = 'none';
-          sentinela.innerHTML = '';
-        }
-      };
-
-      const encontrarContainerScroll = (el) => {
-        let atual = el;
-        while (atual && atual !== document.body && atual !== document.documentElement) {
-          const style = getComputedStyle(atual);
-          if (/(auto|scroll)/.test(style.overflowY)) return atual;
-          atual = atual.parentElement;
-        }
-        return null;
-      };
-
-      const vincularAutoHideHeader = (bodyEl) => {
-        const thead = bodyEl.querySelector('.nexus-table thead');
-        if (!thead) return;
-        const rootScroll = encontrarContainerScroll(thead) || window;
-        let ultimoScrollTop = rootScroll === window ? window.scrollY : rootScroll.scrollTop;
-        let timerParada = null;
-
-        rootScroll.addEventListener('scroll', () => {
-          const atualScrollTop = rootScroll === window ? window.scrollY : rootScroll.scrollTop;
-          const delta = atualScrollTop - ultimoScrollTop;
-          clearTimeout(timerParada);
-
-          if (atualScrollTop <= 10 || delta < -4) {
-            thead.classList.remove('is-header-hidden');
-          } else if (delta > 6) {
-            thead.classList.add('is-header-hidden');
+        const camposMap = new Map(schema.campos.map((c) => [c.nome, c]));
+        const cardsHtml = state.registros.map((row, idx) => {
+          const sel = state.registroAtivo && row[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria];
+          let conteudo = '';
+          if (typeof schema.renderCard === 'function') {
+            conteudo = schema.renderCard(row, { obterValorCelula, formatarCelulaVisual, schema });
+          } else if (schema.templateCard) {
+            conteudo = schema.templateCard.replace(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g, (_, k) => {
+              const cObj = camposMap.get(k) || { nome: k };
+              const fmt = formatarCelulaVisual(cObj, obterValorCelula(row, cObj));
+              return fmt !== '' && fmt !== null && fmt !== undefined ? fmt : '—';
+            });
+          } else {
+            const [principal, ...resto] = schema.campos;
+            const tit = principal ? `<div class="nexus-card-title">${formatarCelulaVisual(principal, obterValorCelula(row, principal)) || '—'}</div>` : '';
+            const corpo = resto.map((c) => `<div class="nexus-card-field"><span class="nexus-card-label">${c.titulo}:</span><span class="nexus-card-value">${formatarCelulaVisual(c, obterValorCelula(row, c)) || '—'}</span></div>`).join('');
+            conteudo = `<header class="nexus-card-header">${tit}</header><div class="nexus-card-body">${corpo}</div>`;
           }
-
-          ultimoScrollTop = Math.max(0, atualScrollTop);
-          timerParada = setTimeout(() => thead.classList.remove('is-header-hidden'), 350);
-        }, { passive: true });
+          return `<article data-idx="${idx}" class="nexus-record-card ${sel ? 'is-selected' : ''}">${conteudo}</article>`;
+        }).join('');
+        return `<div class="nexus-cards-grid">${cardsHtml}</div>`;
       };
-
-      const configurarSentinelaScroll = (bodyEl, instanciaRef) => {
-        if (scrollObserver) {
-          scrollObserver.disconnect();
-          scrollObserver = null;
-        }
-        const sentinela = bodyEl.querySelector('.nexus-scroll-sentinela');
-        if (!sentinela) return;
-
-        atualizarSentinelaVisual(bodyEl, false);
-        const rootScroll = encontrarContainerScroll(sentinela);
-
-        scrollObserver = new IntersectionObserver(async (entries) => {
-          if (!entries[0].isIntersecting) return;
-
-          if (state.renderBatch.indiceAtual < state.registros.length) {
-            renderizarProximoLote();
-            atualizarSentinelaVisual(bodyEl, false);
-            instanciaRef?._atualizarContadorAba();
-          }
-
-          const aindaTemNoBanco = state.registrosOriginais.length < (state.totalRegistrosBanco || 0);
-          if (!state.carregandoPagina && aindaTemNoBanco && typeof ScreenBuilderEngine.opcoesGlobais.dadosIniciais === 'function') {
-            state.carregandoPagina = true;
-            atualizarSentinelaVisual(bodyEl, true);
-
-            try {
-              const filtrado = temFiltrosAtivos();
-              const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai, {
-                offset: state.registrosOriginais.length,
-                limit: 200,
-                filtros: filtrado ? state.filtrosAtivos : null
-              });
-              const novos = Array.isArray(res) ? res : (res?.registros || res?.mestre || []);
-              if (typeof res?.total === 'number') state.totalRegistrosBanco = res.total;
-
-              if (novos.length > 0) {
-                state.registrosOriginais.push(...novos);
-                if (!schema.mestreId && !filtrado) {
-                  _dadosCache.set(`${schema.id}:${state.chavePai ?? 'root'}`, {
-                    registrosOriginais: [...state.registrosOriginais],
-                    totalRegistrosBanco: state.totalRegistrosBanco,
-                    idAtivo: state.registroAtivo?.[schema.chavePrimaria] ?? null
-                  });
-                }
-                filtrarListaLocal();
-                aplicarOrdenacaoLocal();
-                renderizarProximoLote();
-              } else {
-                state.totalRegistrosBanco = state.registrosOriginais.length;
-              }
-            } finally {
-              state.carregandoPagina = false;
-              atualizarSentinelaVisual(bodyEl, false);
-              instanciaRef?._atualizarContadorAba();
-            }
-          }
-
-          if (state.renderBatch.indiceAtual >= state.registros.length && state.registrosOriginais.length >= (state.totalRegistrosBanco || 0)) {
-            scrollObserver?.disconnect();
-          }
-        }, { root: rootScroll, rootMargin: '300px' });
-
-        scrollObserver.observe(sentinela);
-      };
-
       return {
         schema,
         state,
-        _desconectarScrollObserver() {
-          if (scrollObserver) {
-            scrollObserver.disconnect();
-            scrollObserver = null;
-          }
-        },
-        _abortarRequisicoes() {
-          if (abortControllerAtual) {
-            abortControllerAtual.abort();
-            abortControllerAtual = null;
-          }
-        },
         podeExecutarAcao(acao) {
           return window.DataCatalog?.verificarPermissao ? window.DataCatalog.verificarPermissao(schema.entidadeId || schema.id, acao, state.registroAtivo, state.registroPai) : true;
         },
@@ -1420,29 +1225,18 @@
             subEl.title = labelRegistro;
           }
         },
-
         async selecionarPorIndice(idx, abrirDrawer = true) {
           if (window.ScreenInlineCrud?.estaEditando(schema.id)) return;
           const novoReg = state.registros[idx] || null;
           if (!novoReg) return;
 
-          while (state.renderBatch.indiceAtual <= idx && state.renderBatch.indiceAtual < state.registros.length) {
-            renderizarProximoLote();
-          }
-
           state.registroAtivo = novoReg;
-          if (!schema.mestreId) {
-            ScreenBuilderEngine._atualizarEstadoURL({
-              id: state.registroAtivo?.[schema.chavePrimaria] ?? null,
-              drawer: abrirDrawer || Boolean(document.querySelector(`[data-drawer-for="${schema.id}"].drawer-open`))
-            });
-          }
 
           const selItem = (schema.modo === 'card' || schema.modo === 'cards') ? '.nexus-record-card[data-idx]' : 'tr[data-idx]';
           container.querySelectorAll(selItem).forEach((el) => {
             const ativo = Number(el.dataset.idx) === idx;
             el.classList.toggle('is-selected', ativo);
-            if (ativo) el.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+            if (ativo) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           });
 
           this._atualizarCabecalhoDrawer();
@@ -1467,7 +1261,6 @@
 
           await this.notificarFilhas(state.registroAtivo[schema.chavePrimaria], !schema.mestreId, false);
         },
-
         obterDadosFormulario() {
           const form = container.querySelector('form');
           if (!form) return state.registroAtivo || {};
@@ -1475,7 +1268,6 @@
             ? window.FieldRendererEngine.coletarPayload(form, state.registroAtivo || {})
             : Object.fromEntries(new FormData(form).entries());
         },
-
         async salvarFormulario() {
           const sessao = window.ScreenInlineCrud?.sessoesAtivas.get(schema.id);
           if (sessao) return await sessao.salvar();
@@ -1491,34 +1283,19 @@
           }
           return payload;
         },
-
-        async carregarDados(novoValorPai = state.chavePai, propagarParaIrmas = false, forcarCarga = true, ignorarCache = false) {
-          if (abortControllerAtual) {
-            abortControllerAtual.abort();
+        async carregarDados(novoValorPai = state.chavePai, propagarParaIrmas = false, forcarCarga = true) {
+          if (state._promessaCargaAtual && state._chaveEmCarga === novoValorPai && !forcarCarga) {
+            return state._promessaCargaAtual;
           }
-          const controller = new AbortController();
-          abortControllerAtual = controller;
 
           state.chavePai = novoValorPai;
           const instMestre = schema.mestreId ? ScreenBuilderEngine.instancias[schema.mestreId] : null;
           state.registroPai = instMestre?.state?.registroAtivo || null;
 
-          if (_estaEmAbaInativa()) {
-            state.registrosOriginais = [];
-            state.registros = [];
-            state.totalRegistrosBanco = 0;
-            state.registroAtivo = null;
-            state.dirty = true;
-            state._cargaPendenteOpts = { propagarParaIrmas, forcarCarga, ignorarCache };
-            this._atualizarContadorAba();
-            return;
-          }
-          state.dirty = false;
-
           if (schema.modo === 'formulario' && instMestre && instMestre.schema.entidadeId === schema.entidadeId) {
+            state.carregando = false;
             state.registrosOriginais = state.registroPai ? [state.registroPai] : [];
             state.registros = [...state.registrosOriginais];
-            state.totalRegistrosBanco = state.registros.length;
             state.registroAtivo = state.registroPai;
             state.pendenteCarga = false;
             await this.renderizar();
@@ -1526,136 +1303,204 @@
           }
 
           if (schema.mestreId && (state.chavePai === null || state.chavePai === undefined || state.chavePai === '')) {
-            state.registrosOriginais = []; state.registros = []; state.totalRegistrosBanco = 0; state.registroAtivo = null; state.pendenteCarga = false;
+            state.carregando = false;
+            state.registrosOriginais = [];
+            state.registros = [];
+            state.registroAtivo = null;
+            state.pendenteCarga = false;
             await this.renderizar();
+            window.NexusPaneLoading?.ocultar?.(schema.id);
             return await this.notificarFilhas(null, propagarParaIrmas, forcarCarga);
           }
 
-          const cacheKey = `${schema.id}:${state.chavePai ?? 'root'}`;
-          const filtrado = temFiltrosAtivos();
-
-          if (!ignorarCache && !filtrado && _dadosCache.has(cacheKey)) {
-            const cached = _dadosCache.get(cacheKey);
-            state.registrosOriginais = [...cached.registrosOriginais];
-            state.totalRegistrosBanco = cached.totalRegistrosBanco;
-            state.pendenteCarga = false;
-            filtrarListaLocal();
-            aplicarOrdenacaoLocal();
-            state.registroAtivo = (cached.idAtivo
-              ? state.registros.find((r) => r[schema.chavePrimaria] === cached.idAtivo)
-              : null) || state.registros[0] || null;
+          const diferirCarga = ehSobDemanda && !forcarCarga && (!schema.mestreId || estaEmAbaOculta());
+          if (diferirCarga) {
+            state.carregando = false;
+            state.registrosOriginais = [];
+            state.registros = [];
+            state.registroAtivo = null;
+            state.pendenteCarga = true;
             await this.renderizar();
-            return await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, propagarParaIrmas, false);
+            window.NexusPaneLoading?.ocultar?.(schema.id);
+            return await this.notificarFilhas(null, propagarParaIrmas, false);
           }
+          const tokenCarga = Symbol('carga');
+          state._tokenCargaAtivo = tokenCarga;
+          state._chaveEmCarga = novoValorPai;
 
-          if (ehSobDemanda && !forcarCarga) {
-            state.registrosOriginais = []; state.registros = []; state.totalRegistrosBanco = 0; state.registroAtivo = null; state.pendenteCarga = true;
-            await this.renderizar();
-            return await this.notificarFilhas(state.chavePai, propagarParaIrmas, false);
-          }
-
-          state.pendenteCarga = false;
-          if (typeof ScreenBuilderEngine.opcoesGlobais.dadosIniciais === 'function') {
+          state._promessaCargaAtual = (async () => {
             try {
-              const limiteInicial = Math.max((schema.loteRenderizacao || 60) * 3, 180);
-              const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai, {
-                offset: 0,
-                limit: limiteInicial,
-                filtros: filtrado ? state.filtrosAtivos : null,
-                signal: controller.signal
-              });
-              if (controller.signal.aborted) return;
+              state.pendenteCarga = false;
+              state.carregando = true;
+              state.registrosOriginais = [];
+              state.registros = [];
+              await this.renderizar();
+              const usarFiltroServidor = Boolean(
+                state.filtroServidorAtivo ||
+                (state.limitePagina > 0 && state.totalRegistros > state.limitePagina)
+              );
 
-              state.registrosOriginais = Array.isArray(res) ? res : (res?.registros || res?.mestre || []);
-              state.totalRegistrosBanco = typeof res?.total === 'number' ? res.total : state.registrosOriginais.length;
+              if (typeof ScreenBuilderEngine.opcoesGlobais.dadosIniciais === 'function') {
+                const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai, {
+                  filtros: state.filtrosAtivos,
+                  pagina: state.paginaAtual || 1,
+                  limite: schema.limite,
+                  filtrarNoServidor: usarFiltroServidor
+                });
+                if (state._tokenCargaAtivo !== tokenCarga) return;
+                const lista = Array.isArray(res) ? res : (res?.mestre || []);
+                state.registrosOriginais = lista;
+                state.totalRegistros = typeof lista._totalRegistros === 'number' ? lista._totalRegistros : lista.length;
+                state.paginaAtual = lista._paginaAtual || state.paginaAtual || 1;
+                state.limitePagina = lista._limitePagina ?? state.limitePagina;
+              }
+
+
+              state.carregando = false;
+              filtrarListaLocal();
+              aplicarOrdenacaoLocal();
+              state.registroAtivo = state.registros[0] || null;
+              await this.renderizar();
+              await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, propagarParaIrmas, false);
             } catch (err) {
-              if (err?.name === 'AbortError' || controller.signal.aborted) return;
-              throw err;
+              console.error(`[ScreenBuilderEngine] Erro ao carregar "${schema.id}":`, err);
+              state.carregando = false;
+              state.registrosOriginais = [];
+              state.registros = [];
+              state.registroAtivo = null;
+              await this.renderizar();
+            } finally {
+              if (state._tokenCargaAtivo === tokenCarga) {
+                state.carregando = false;
+                state._promessaCargaAtual = null;
+                state._chaveEmCarga = null;
+                window.NexusPaneLoading?.ocultar?.(schema.id);
+              }
             }
-          }
+          })();
 
-          if (controller.signal.aborted) return;
-
-          filtrarListaLocal();
-          aplicarOrdenacaoLocal();
-          state.registroAtivo = state.registros[0] || null;
-
-          if (!schema.mestreId && !filtrado) {
-            _dadosCache.set(cacheKey, {
-              registrosOriginais: [...state.registrosOriginais],
-              totalRegistrosBanco: state.totalRegistrosBanco,
-              idAtivo: state.registroAtivo?.[schema.chavePrimaria] ?? null
-            });
-          }
-
-          await this.renderizar();
-          await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, propagarParaIrmas, false);
+          return state._promessaCargaAtual;
         },
-        async recarregarPreservandoSelecao() {
-          if (_estaEmAbaInativa()) {
-            state.dirty = true;
-            return;
+
+        marcarLinhaAtualizando(ativo = true, idRegistro = null) {
+          const alvoId = idRegistro ?? state.registroAtivo?.[schema.chavePrimaria];
+          const idxVisivel = alvoId !== null && alvoId !== undefined
+            ? state.registros.findIndex((r) => r[schema.chavePrimaria] === alvoId)
+            : -1;
+
+          const trAlvo = idxVisivel >= 0
+            ? container.querySelector(`.nexus-table tbody tr[data-idx="${idxVisivel}"]`)
+            : container.querySelector('.nexus-table tbody tr.is-selected');
+
+          trAlvo?.classList.toggle('is-row-updating', Boolean(ativo));
+          return trAlvo;
+        },
+
+        async atualizarRegistroUnico(idRegistro) {
+          if (idRegistro === null || idRegistro === undefined || idRegistro === '') return null;
+
+          const trAlvo = this.marcarLinhaAtualizando(true, idRegistro);
+          trAlvo?.classList.add('is-row-updating');
+
+          try {
+            let registroAtualizado = null;
+            if (typeof window.SupabaseDataService?.buscarPorId === 'function') {
+              registroAtualizado = await window.SupabaseDataService.buscarPorId(schema, idRegistro);
+            } else if (typeof ScreenBuilderEngine.opcoesGlobais.dadosIniciais === 'function') {
+              const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai);
+              const lista = Array.isArray(res) ? res : (res?.mestre || []);
+              registroAtualizado = lista.find((r) => r[schema.chavePrimaria] === idRegistro) || null;
+            }
+
+            if (!registroAtualizado) {
+              trAlvo?.classList.remove('is-row-updating');
+              return null;
+            }
+
+            const substituirNaLista = (arr) => {
+              const idx = arr.findIndex((r) => r[schema.chavePrimaria] === idRegistro);
+              if (idx >= 0) arr[idx] = registroAtualizado;
+            };
+
+            substituirNaLista(state.registrosOriginais);
+            substituirNaLista(state.registros);
+
+            if (state.registroAtivo?.[schema.chavePrimaria] === idRegistro) {
+              state.registroAtivo = registroAtualizado;
+            }
+
+            const wrapAntes = container.querySelector('.nexus-table-wrap');
+            const scrollTopSalvo = wrapAntes?.scrollTop || 0;
+            const scrollLeftSalvo = wrapAntes?.scrollLeft || 0;
+
+            await this.renderizar();
+
+            const wrapDepois = container.querySelector('.nexus-table-wrap');
+            if (wrapDepois) {
+              wrapDepois.scrollTop = scrollTopSalvo;
+              wrapDepois.scrollLeft = scrollLeftSalvo;
+            }
+
+            return registroAtualizado;
+          } catch (err) {
+            trAlvo?.classList.remove('is-row-updating');
+            throw err;
           }
+        },
+
+        async recarregarPreservandoSelecao(ignorarOrigem = null, apenasMestre = false) {
           const idSel = state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null;
           if (!idSel && state.pendenteCarga) return;
-          const cacheKey = `${schema.id}:${state.chavePai ?? 'root'}`;
-          _dadosCache.delete(cacheKey);
-          const filtrado = temFiltrosAtivos();
-
           state.pendenteCarga = false;
           if (typeof ScreenBuilderEngine.opcoesGlobais.dadosIniciais === 'function') {
-            const limiteAtual = Math.max(state.registrosOriginais.length, (schema.loteRenderizacao || 60) * 3, 180);
-            const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai, {
-              offset: 0,
-              limit: limiteAtual,
-              filtros: filtrado ? state.filtrosAtivos : null
-            });
-            state.registrosOriginais = Array.isArray(res) ? res : (res?.registros || res?.mestre || []);
-            state.totalRegistrosBanco = typeof res?.total === 'number' ? res.total : state.registrosOriginais.length;
+            const res = await ScreenBuilderEngine.opcoesGlobais.dadosIniciais(schema, state.chavePai);
+            state.registrosOriginais = Array.isArray(res) ? res : (res?.mestre || []);
           }
           filtrarListaLocal();
           aplicarOrdenacaoLocal();
           state.registroAtivo = state.registros.find((r) => r[schema.chavePrimaria] === idSel) || state.registros[0] || null;
-
-          if (!schema.mestreId && !filtrado) {
-            _dadosCache.set(cacheKey, {
-              registrosOriginais: [...state.registrosOriginais],
-              totalRegistrosBanco: state.totalRegistrosBanco,
-              idAtivo: state.registroAtivo?.[schema.chavePrimaria] ?? null
-            });
-          }
-
           await this.renderizar();
-          await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, false, false);
+
+          if (!apenasMestre) {
+            await this.notificarFilhas(
+              state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null,
+              false,
+              false,
+              ignorarOrigem
+            );
+          }
         },
 
         async notificarFilhas(valorChave, propagarParaIrmas = false, forcarFilhas = false, ignorarOrigem = null) {
           const fkAtual = schema.chaveEstrangeira || window.DataCatalog?.obterEntidade(schema.entidadeId)?.chaveEstrangeira || '';
+
           const filhasPriorizadas = [...schema.filhas].sort((a, b) =>
             (a.acoplamento === 'drawer' ? -1 : 1) - (b.acoplamento === 'drawer' ? -1 : 1)
           );
 
           await Promise.all(filhasPriorizadas.map(async (filha) => {
-            if (ignorarOrigem && (filha.id === ignorarOrigem || filha.entidadeId === ignorarOrigem)) return;
-            const instFilha = ScreenBuilderEngine.instancias[filha.id];
-            if (!instFilha) return;
-            instFilha.state.registroPai = state.registroAtivo;
-            const fkFilha = filha.chaveEstrangeira || window.DataCatalog?.obterEntidade(filha.entidadeId)?.chaveEstrangeira || '';
-            if (schema.mestreId && fkAtual && fkFilha === fkAtual && filha.modo !== 'formulario') {
-              if (propagarParaIrmas) await instFilha.carregarDados(state.chavePai, true, forcarFilhas);
+            if (ignorarOrigem && (filha.id === ignorarOrigem || filha.entidadeId === ignorarOrigem)) {
               return;
             }
+            const instFilha = ScreenBuilderEngine.instancias[filha.id];
+            if (!instFilha) return;
+
+            instFilha.state.registroPai = state.registroAtivo;
+            const fkFilha = filha.chaveEstrangeira || window.DataCatalog?.obterEntidade(filha.entidadeId)?.chaveEstrangeira || '';
+
+            if (schema.mestreId && fkAtual && fkFilha === fkAtual && filha.modo !== 'formulario') {
+              if (propagarParaIrmas) {
+                await instFilha.carregarDados(state.chavePai, true, forcarFilhas);
+              }
+              return;
+            }
+
             await instFilha.carregarDados(valorChave, true, forcarFilhas);
           }));
         },
-
         async renderizar() {
-          this._desconectarScrollObserver();
-          state.renderBatch = { indiceAtual: 0, tamanhoLote: schema.loteRenderizacao || 60, renderizando: false };
-
           const bloqueado = schema.mestreId && !state.chavePai;
-          const totalInicial = Math.max(state.totalRegistrosBanco || 0, state.registros.length);
-          const badgeHtml = (!state.dirty && totalInicial > 0) ? `<span class="nexus-tab-count">${totalInicial}</span>` : '';
+          const badgeHtml = state.registros.length > 0 ? `<span class="nexus-tab-count">${state.registros.length}</span>` : '';
           const tbAntes = schema.toolbar ? container.querySelector(`[data-toolbar-for="${schema.id}"]`) : null;
           const fbAntes = schema.filtros ? window.FilterBarManager?.obter(`fb-${schema.id}`) : null;
           const ehModoCard = schema.modo === 'card' || schema.modo === 'cards';
@@ -1710,27 +1555,103 @@
 
           body.innerHTML = ehModoCard ? renderListaCards(msgVazio) : renderTabelaLista(msgVazio);
           if (!ehModoCard) {
-            vincularAutoHideHeader(body);
-            body.querySelector('thead')?.addEventListener('click', (e) => {
+            const theadEl = body.querySelector('thead');
+            const tableEl = body.querySelector('.nexus-table');
+            let ignorarProximoClickSort = false;
+
+            theadEl?.addEventListener('click', async (e) => {
+              if (ignorarProximoClickSort || e.target.closest('.nexus-col-resizer')) {
+                ignorarProximoClickSort = false;
+                e.stopImmediatePropagation();
+                return;
+              }
+              if (window.ScreenInlineCrud?.estaEditando(schema.id)) return;
+
               const th = e.target.closest('th[data-sort-col]');
-              if (!th || state.registros.length < 2 || window.ScreenInlineCrud?.estaEditando(schema.id)) return;
-              const campoObj = schema.campos.find((c) => c.nome === th.dataset.sortCol);
+              if (!th) return;
+
+              const colNome = th.dataset.sortCol;
+              const campoObj = schema.campos.find((c) => c.nome === colNome);
               if (!campoObj) return;
-              state.ordenacao = { campo: campoObj, direcao: (state.ordenacao.campo?.nome === campoObj.nome && state.ordenacao.direcao === 'asc') ? 'desc' : 'asc' };
+
+              if (state.ordenacao.campo?.nome === colNome) {
+                state.ordenacao.direcao = state.ordenacao.direcao === 'asc' ? 'desc' : 'asc';
+              } else {
+                state.ordenacao.campo = campoObj;
+                state.ordenacao.direcao = 'asc';
+              }
+
               aplicarOrdenacaoLocal();
-              this.renderizar();
+              await this.renderizar();
+            });
+            theadEl?.addEventListener('pointerdown', (e) => {
+              const resizer = e.target.closest('.nexus-col-resizer');
+              if (!resizer || window.ScreenInlineCrud?.estaEditando(schema.id)) return;
+
+              e.preventDefault();
+              e.stopPropagation();
+
+              const th = resizer.closest('th');
+              const colNome = resizer.dataset.resizeCol;
+              if (!th || !colNome || !tableEl) return;
+
+              const colIndex = Array.from(th.parentElement.children).indexOf(th);
+              const startX = e.clientX;
+              const startWidth = th.getBoundingClientRect().width;
+              const MIN_COL_WIDTH = 48;
+
+              resizer.classList.add('is-resizing');
+              document.body.style.cursor = 'col-resize';
+              document.body.style.userSelect = 'none';
+
+              tableEl.style.width = 'max-content';
+              tableEl.style.minWidth = '100%';
+
+              const onPointerMove = (ev) => {
+                const novaLargura = Math.max(MIN_COL_WIDTH, Math.round(startWidth + (ev.clientX - startX)));
+                const px = `${novaLargura}px`;
+                th.style.width = px;
+                th.style.minWidth = px;
+                th.style.maxWidth = px;
+
+                tableEl.querySelectorAll('tbody tr').forEach((tr) => {
+                  const td = tr.children[colIndex];
+                  if (td && !td.classList.contains('nexus-td-empty')) {
+                    td.style.width = px;
+                    td.style.minWidth = px;
+                    td.style.maxWidth = px;
+                  }
+                });
+              };
+
+              const onPointerUp = () => {
+                resizer.classList.remove('is-resizing');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                document.removeEventListener('pointermove', onPointerMove);
+                document.removeEventListener('pointerup', onPointerUp);
+
+                ignorarProximoClickSort = true;
+                setTimeout(() => { ignorarProximoClickSort = false; }, 120);
+
+                const larguraSalva = th.style.width;
+                const campoSchema = schema.campos.find((c) => c.nome === colNome);
+                if (campoSchema) campoSchema.largura = larguraSalva;
+
+                try {
+                  const key = `nexus_grid_cols_${schema.id}`;
+                  const atual = JSON.parse(localStorage.getItem(key) || '{}') || {};
+                  atual[colNome] = larguraSalva;
+                  localStorage.setItem(key, JSON.stringify(atual));
+                } catch (_) {}
+              };
+
+              document.addEventListener('pointermove', onPointerMove);
+              document.addEventListener('pointerup', onPointerUp);
             });
           }
-          if (state.registros.length > 0) {
-            renderizarProximoLote();
-            const idxAtivo = state.registroAtivo
-              ? state.registros.findIndex((r) => r[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria])
-              : -1;
-            while (idxAtivo >= state.renderBatch.indiceAtual && state.renderBatch.indiceAtual < state.registros.length) {
-              renderizarProximoLote();
-            }
-            configurarSentinelaScroll(body, this);
 
+          if (state.registros.length > 0) {
             const selItem = ehModoCard ? '.nexus-record-card[data-idx]' : 'tr[data-idx]';
             const listaEl = body.querySelector(ehModoCard ? '.nexus-cards-grid' : 'tbody');
             listaEl?.addEventListener('click', async (e) => {
@@ -1740,20 +1661,12 @@
               if (!novoReg) return;
 
               const mesmoRegistro = state.registroAtivo && novoReg[schema.chavePrimaria] === state.registroAtivo[schema.chavePrimaria];
+
               if (mesmoRegistro && itemEl.classList.contains('is-selected')) {
-                document.querySelector(`[data-drawer-for="${schema.id}"]`)?.classList.add('drawer-open');
-                if (!schema.mestreId) ScreenBuilderEngine._atualizarEstadoURL({ drawer: true });
-                return;
+                return document.querySelector(`[data-drawer-for="${schema.id}"]`)?.classList.add('drawer-open');
               }
 
               state.registroAtivo = novoReg;
-              if (!schema.mestreId) {
-                ScreenBuilderEngine._atualizarEstadoURL({
-                  id: state.registroAtivo?.[schema.chavePrimaria] ?? null,
-                  drawer: Boolean(document.querySelector(`[data-drawer-for="${schema.id}"]`))
-                });
-              }
-
               listaEl.querySelectorAll(selItem).forEach((el) => el.classList.remove('is-selected'));
               itemEl.classList.add('is-selected');
               this._notificarRender(container);
@@ -1783,54 +1696,120 @@
               if (schema.comportamento === 'modal' && window.FormModalEngine) return window.FormModalEngine.abrir(this, reg);
               if (window.ScreenInlineCrud && !ehModoCard) window.ScreenInlineCrud.editarLinha(this, itemEl, reg);
             });
+            const tableWrap = body.querySelector('.nexus-table-wrap');
+            if (tableWrap && !ehModoCard) {
+              tableWrap.setAttribute('tabindex', '0');
+
+              let alvoScrollLeft = tableWrap.scrollLeft;
+              let animandoScrollH = false;
+
+              const animarScrollHorizontal = () => {
+                const diff = alvoScrollLeft - tableWrap.scrollLeft;
+                if (Math.abs(diff) <= 1) {
+                  tableWrap.scrollLeft = alvoScrollLeft;
+                  animandoScrollH = false;
+                  return;
+                }
+                tableWrap.scrollLeft += diff * 0.35;
+                requestAnimationFrame(animarScrollHorizontal);
+              };
+
+              tableWrap.addEventListener('scroll', () => {
+                if (!animandoScrollH) {
+                  alvoScrollLeft = tableWrap.scrollLeft;
+                }
+              }, { passive: true });
+
+              tableWrap.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) {
+                  animandoScrollH = false;
+                  alvoScrollLeft = tableWrap.scrollLeft;
+                  return;
+                }
+
+                const maxScrollLeft = tableWrap.scrollWidth - tableWrap.clientWidth;
+                if (maxScrollLeft <= 1) return;
+
+                let delta = e.deltaY;
+                if (e.deltaMode === 1) delta *= 24;
+                else if (e.deltaMode === 2) delta *= tableWrap.clientHeight;
+                delta = Math.max(-120, Math.min(120, delta));
+
+                const noFundo = Math.ceil(tableWrap.scrollTop + tableWrap.clientHeight) >= tableWrap.scrollHeight - 1;
+                const semScrollV = tableWrap.scrollHeight <= tableWrap.clientHeight + 1;
+
+                // 1. Rolando para baixo no fundo da grade -> avança horizontalmente
+                if (delta > 0 && (noFundo || semScrollV)) {
+                  if (tableWrap.scrollLeft < maxScrollLeft - 1) {
+                    e.preventDefault();
+                    if (!animandoScrollH) alvoScrollLeft = tableWrap.scrollLeft;
+                    alvoScrollLeft = Math.min(maxScrollLeft, alvoScrollLeft + delta);
+                    if (!animandoScrollH) {
+                      animandoScrollH = true;
+                      requestAnimationFrame(animarScrollHorizontal);
+                    }
+                  }
+                  return;
+                }
+
+                // 2. Rolando para cima -> primeiro zera o scroll horizontal; quando já está no início, sobe verticalmente
+                if (delta < 0) {
+                  if (tableWrap.scrollLeft > 1) {
+                    e.preventDefault();
+                    if (!animandoScrollH) alvoScrollLeft = tableWrap.scrollLeft;
+                    alvoScrollLeft = Math.max(0, alvoScrollLeft + delta);
+                    if (!animandoScrollH) {
+                      animandoScrollH = true;
+                      requestAnimationFrame(animarScrollHorizontal);
+                    }
+                  } else {
+                    animandoScrollH = false;
+                    alvoScrollLeft = 0;
+                    tableWrap.scrollLeft = 0;
+                    if (tableWrap.scrollTop > 0) {
+                      e.preventDefault();
+                      tableWrap.scrollTop = Math.max(0, tableWrap.scrollTop + delta);
+                    }
+                  }
+                }
+              }, { passive: false });
+
+
+            }
           }
+
           this._atualizarContadorAba();
           this._atualizarCabecalhoDrawer();
           this._notificarRender(container);
+          if (state.carregando && window.NexusPaneLoading) {
+            window.NexusPaneLoading.mostrar(schema.id, `Sincronizando ${schema.titulo}...`);
+          } else if (window.NexusPaneLoading) {
+            window.NexusPaneLoading.ocultar(schema.id);
+          }
         },
 
         _atualizarContadorAba() {
-          const btnAba = document.querySelector(`.nexus-tab-btn[data-target="${schema.id}"]`)
-            || container.querySelector('.nexus-self-tab-bar .nexus-tab-btn');
+          const btnAba = document.querySelector(`.nexus-tab-btn[data-target="${schema.id}"]`);
           if (!btnAba) return;
-
-          if (state.dirty) {
-            btnAba.querySelector('.nexus-tab-count')?.remove();
-            return;
-          }
-
-          const filtrado = temFiltrosAtivos();
-          const totalReal = filtrado
-            ? (state.registros.length < state.registrosOriginais.length
-                ? state.registros.length
-                : Math.max(state.totalRegistrosBanco || 0, state.registros.length))
-            : Math.max(state.totalRegistrosBanco || 0, state.registros.length);
-
-          const exibidos = state.renderBatch.indiceAtual;
-          const textoBadge = (totalReal > 0 && exibidos < totalReal) ? `${exibidos} / ${totalReal}` : String(totalReal);
-
           const badge = btnAba.querySelector('.nexus-tab-count');
-          if (totalReal <= 0) return badge?.remove();
-          if (badge) badge.textContent = textoBadge;
-          else {
-            const b = document.createElement('span');
-            b.className = 'nexus-tab-count';
-            b.textContent = textoBadge;
-            btnAba.appendChild(b);
-          }
+          if (state.registros.length <= 0) return badge?.remove();
+          if (badge) badge.textContent = String(state.registros.length);
+          else { const b = document.createElement('span'); b.className = 'nexus-tab-count'; b.textContent = String(state.registros.length); btnAba.appendChild(b); }
         },
 
-
         _notificarRender(el) {
-          if (typeof ScreenBuilderEngine.opcoesGlobais.onTelaRenderizada === 'function') {
-            const slotToolbar = el.querySelector(`[data-toolbar-for="${schema.id}"]`);
-            ScreenBuilderEngine.opcoesGlobais.onTelaRenderizada(this, slotToolbar);
-          }
-
           if (schema.filtros && window.FilterBarManager && window.DataCatalog) {
             const slotFb = el.querySelector(`[data-filterbar-for="${schema.id}"]`);
             const fbExistente = window.FilterBarManager.obter(`fb-${schema.id}`);
-            const filtrado = temFiltrosAtivos();
+
+            const temFiltrosAplicados = Object.values(state.filtrosAtivos || {}).some(
+              (v) => (typeof v === 'boolean' ? v === true : v !== '' && v !== null && v !== undefined)
+            );
+
+            const thsRenderizados = Array.from(el.querySelectorAll('.nexus-table thead th[data-sort-col]'));
+            const ordemColunas = thsRenderizados.length > 0
+              ? thsRenderizados.map((th) => th.dataset.sortCol)
+              : schema.campos.map((c) => c.nome);
 
             if (slotFb && !fbExistente) {
               const todas = window.DataCatalog.obterColunas(schema.entidadeId || schema.id);
@@ -1856,44 +1835,62 @@
                 };
               };
 
-              const filtraveis = schema.campos
-                .map((c) => map.get(c.nome))
+              const filtraveis = ordemColunas
+                .map((colId) => map.get(colId))
                 .filter((col) => col && col.filtravel && !add.has(col.id) && add.add(col.id))
                 .map(fmt);
               todas.forEach((col) => {
-                if (col.filtravel && !add.has(col.id)) filtraveis.push(fmt(col));
+                if (col.filtravel && !add.has(col.id)) {
+                  add.add(col.id);
+                  filtraveis.push(fmt(col));
+                }
               });
 
-              window.FilterBarManager.criar(slotFb, {
+              const novaFb = window.FilterBarManager.criar(slotFb, {
                 id: `fb-${schema.id}`,
                 recolhivel: true,
-                abertoInicial: schema.filtrosAberto || filtrado,
+                abertoInicial: schema.filtrosAberto || temFiltrosAplicados,
                 valoresIniciais: state.filtrosAtivos || {},
                 aplicarManual: false,
                 campos: filtraveis,
                 onChange: async (valores) => {
-                  const tinhaFiltroAntes = temFiltrosAtivos();
                   state.filtrosAtivos = valores;
-                  const temFiltroAgora = temFiltrosAtivos();
+                  const temAlgumFiltro = Object.values(valores || {}).some(
+                    (v) => (typeof v === 'boolean' ? v === true : v !== '' && v !== null && v !== undefined)
+                  );
+                  const ehPaginadoServidor = Boolean(
+                    state.filtroServidorAtivo ||
+                    (state.limitePagina > 0 && state.totalRegistros > state.limitePagina)
+                  );
 
-                  const baseCompletaEmMemoria = !tinhaFiltroAntes
-                    && state.totalRegistrosBanco > 0
-                    && state.registrosOriginais.length >= state.totalRegistrosBanco;
-
-                  if (baseCompletaEmMemoria) {
-                    filtrarListaLocal();
-                    aplicarOrdenacaoLocal();
-                    state.registroAtivo = state.registros[0] || null;
-                    await this.renderizar();
-                    await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, !schema.mestreId, false);
-                  } else {
-                    await this.carregarDados(state.chavePai, !schema.mestreId, true, temFiltroAgora);
+                  if (state.pendenteCarga || ehPaginadoServidor) {
+                    state.filtroServidorAtivo = temAlgumFiltro;
+                    state.paginaAtual = 1;
+                    await this.carregarDados(state.chavePai, !schema.mestreId, true);
+                    return;
                   }
+
+                  filtrarListaLocal();
+                  aplicarOrdenacaoLocal();
+                  state.registroAtivo = state.registros[0] || null;
+                  await this.renderizar();
+                  await this.notificarFilhas(state.registroAtivo ? state.registroAtivo[schema.chavePrimaria] : null, !schema.mestreId, false);
                 }
+
+
               });
-            } else if (fbExistente && filtrado && typeof fbExistente.abrir === 'function') {
-              fbExistente.abrir();
+
+              novaFb?.sincronizarOrdem?.(ordemColunas);
+            } else if (fbExistente) {
+              fbExistente.sincronizarOrdem?.(ordemColunas);
+              if (temFiltrosAplicados && typeof fbExistente.abrir === 'function') {
+                fbExistente.abrir();
+              }
             }
+          }
+
+          if (typeof ScreenBuilderEngine.opcoesGlobais.onTelaRenderizada === 'function') {
+            ScreenBuilderEngine.opcoesGlobais.onTelaRenderizada(this, el.querySelector(`[data-toolbar-for="${schema.id}"]`));
           }
         }
       };

@@ -23,7 +23,7 @@ window.FilterBarManager = window.FilterBarManager || (() => {
 
   function obterTamanhoSalvo(fallback = 'md') {
     const salvo = localStorage.getItem(STORAGE_KEY_SIZE);
-    return ['sm', 'md', 'lg'].includes(salvo) ? salvo : fallback;
+    return ['xs', 'sm', 'md', 'lg'].includes(salvo) ? salvo : fallback;
   }
 
   function resolverIdInstancia(target, idExplicito) {
@@ -132,7 +132,6 @@ window.FilterBarManager = window.FilterBarManager || (() => {
 
       if (!dropdown) return;
       resultadosAtuais = Array.isArray(lista) ? lista : [];
-
       if (resultadosAtuais.length === 0) {
         dropdown.innerHTML = '<div class="nexus-fb-lookup-status" style="padding:10px 12px;font-size:12px;color:#64748b;">Nenhum registro encontrado.</div>';
         posicionar();
@@ -182,8 +181,6 @@ window.FilterBarManager = window.FilterBarManager || (() => {
     input.addEventListener('blur', () => setTimeout(fechar, 150));
     window.addEventListener('resize', fechar);
   }
-
-
 
   function criar(target, opcoes = {}) {
     const container = typeof target === 'string' ? document.querySelector(target) : target;
@@ -269,7 +266,6 @@ window.FilterBarManager = window.FilterBarManager || (() => {
         return acc + (val !== '' && val !== null && val !== undefined ? 1 : 0);
       }, 0);
     }
-
     function obterElementoToolbar(tb) {
       if (!tb) return null;
       if (tb instanceof HTMLElement) return tb;
@@ -421,10 +417,8 @@ window.FilterBarManager = window.FilterBarManager || (() => {
         controles.set(campo.id, { el: input, tipo: campo.tipo });
       }
 
-
       fieldsGroup.appendChild(fieldWrap);
     });
-
     if (config.recolhivel && !config.abertoInicial && contarAtivos() === 0) {
       wrapper.classList.add('is-collapsed');
     }
@@ -458,6 +452,24 @@ window.FilterBarManager = window.FilterBarManager || (() => {
       setCarregando(ativo) { wrapper.classList.toggle('is-loading', Boolean(ativo)); atualizarSetas?.(); },
       vincularToolbar(tb) { toolbarRef = tb; atualizarEstadoVisual(); return instancia; },
       obterValores() { return { ...estado }; },
+      sincronizarOrdem(ordemColunas = []) {
+        if (!Array.isArray(ordemColunas) || ordemColunas.length === 0) return;
+        const itensMap = new Map();
+        Array.from(fieldsGroup.querySelectorAll('.nexus-fb__item[data-field-id]')).forEach((el) => {
+          itensMap.set(el.dataset.fieldId, el);
+        });
+
+        ordemColunas.forEach((colId) => {
+          const itemEl = itensMap.get(colId);
+          if (itemEl) {
+            fieldsGroup.appendChild(itemEl);
+            itensMap.delete(colId);
+          }
+        });
+
+        itensMap.forEach((itemEl) => fieldsGroup.appendChild(itemEl));
+        atualizarSetas?.();
+      },
       definirValor(campoId, valor, dispararEvento = false) {
         const ctrl = controles.get(campoId);
         if (!ctrl) return;
@@ -475,12 +487,46 @@ window.FilterBarManager = window.FilterBarManager || (() => {
       },
       atualizarOpcoes(campoId, novasOpcoes) {
         const ctrl = controles.get(campoId);
-        if (ctrl && ctrl.tipo === 'select') {
+        if (!ctrl) return;
+        if (ctrl.tipo === 'select') {
           ctrl.preencherOpcoes(novasOpcoes);
           atualizarEstadoVisual();
           atualizarSetas?.();
+        } else if (ctrl.tipo === 'text' && Array.isArray(novasOpcoes) && novasOpcoes.length > 0) {
+          const fieldWrap = ctrl.el.closest('.nexus-fb__item');
+          const campoMeta = config.campos.find((c) => c.id === campoId) || { id: campoId };
+          if (fieldWrap) {
+            fieldWrap.className = 'nexus-fb__item nexus-fb__item--select';
+            const select = document.createElement('select');
+            select.className = 'nexus-fb__select';
+            select.ariaLabel = campoMeta.label || campoId;
+            const preencherOpcoes = (listaOps) => {
+              const placeholder = campoMeta.placeholder || 'Todos (' + (campoMeta.label || campoId) + ')';
+              const optsHtml = ['<option value="">' + placeholder + '</option>'];
+              (listaOps || []).forEach((opt) => {
+                const obj = typeof opt === 'object' ? opt : { label: String(opt), valor: String(opt) };
+                optsHtml.push('<option value="' + obj.valor + '">' + obj.label + '</option>');
+              });
+              select.innerHTML = optsHtml.join('');
+              select.value = estado[campoId] || '';
+              select.classList.toggle('is-filtered', select.value !== '');
+            };
+            preencherOpcoes(novasOpcoes);
+            select.addEventListener('change', () => {
+              estado[campoId] = select.value;
+              select.classList.toggle('is-filtered', select.value !== '');
+              registrarAlteracaoCampo(campoId);
+            });
+            fieldWrap.innerHTML = '';
+            fieldWrap.appendChild(select);
+            controles.set(campoId, { el: select, tipo: 'select', preencherOpcoes });
+            atualizarEstadoVisual();
+            atualizarSetas?.();
+          }
         }
       },
+
+
       limpar(dispararEvento = true) {
         config.campos.forEach((campo) => {
           const ctrl = controles.get(campo.id);
@@ -510,8 +556,8 @@ window.FilterBarManager = window.FilterBarManager || (() => {
         return estaVisivel();
       },
       setTamanho(novoTamanho) {
-        if (!['sm', 'md', 'lg'].includes(novoTamanho)) return;
-        wrapper.classList.remove('nexus-tb--sm', 'nexus-tb--md', 'nexus-tb--lg');
+        if (!['xs', 'sm', 'md', 'lg'].includes(novoTamanho)) return;
+        wrapper.classList.remove('nexus-tb--xs', 'nexus-tb--sm', 'nexus-tb--md', 'nexus-tb--lg');
         wrapper.classList.add('nexus-tb--' + novoTamanho);
       },
       destruir() {

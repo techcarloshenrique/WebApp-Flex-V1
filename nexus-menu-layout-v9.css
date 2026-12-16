@@ -411,16 +411,18 @@ body.layout-topbar .nexus-nav-bottom {
 }
 
 .nexus-master-pane.has-self-tab > .nexus-self-tab-bar,
-.nexus-slaves-tabs {
-  display: flex;
-  align-items: flex-end;
-  gap: 0;
-  padding: 0;
-  background: transparent;
-  border-bottom: none;
-  flex-shrink: 0;
-  position: relative;
-  z-index: 2;
+
+.nexus-slaves-tabs,
+.nexus-self-tab-bar {
+  background-color: transparent !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/* Mantém o destaque branco apenas no botão da aba ativa */
+.nexus-slaves-tabs .nexus-tab-btn.is-active {
+  background-color: #ffffff !important;
 }
 
 .nexus-tab-btn {
@@ -541,7 +543,7 @@ body.layout-topbar .nexus-nav-bottom {
 }
 
 
-.nexus-master-pane.has-self-tab > .nexus-pane-header {
+.nexus-master-pane.has-self-tab {
   background: var(--erp-surface);
   border-top: 1px solid var(--erp-border);
   border-left: 1px solid var(--erp-border);
@@ -550,7 +552,7 @@ body.layout-topbar .nexus-nav-bottom {
   margin-bottom: 0;
 }
 
-.nexus-master-pane.has-self-tab > .nexus-pane-body {
+.nexus-master-pane.has-self-tab {
   background: var(--erp-surface);
   border-left: 1px solid var(--erp-border);
   border-right: 1px solid var(--erp-border);
@@ -558,16 +560,6 @@ body.layout-topbar .nexus-nav-bottom {
   padding: 4px 16px 16px;
 }
 
-.nexus-pane-header,
-.nexus-slaves-header,
-.nexus-slave-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-shrink: 0;
-  min-width: 0;
-}
 
 .nexus-pane-title {
   white-space: nowrap;
@@ -610,54 +602,6 @@ body.layout-topbar .nexus-nav-bottom {
    ========================================================================== */
 
 /* O container ocupa 100% da altura do painel e ancora o scroll na base */
-.nexus-pane-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  height: 100%;
-  min-height: 0;
-  overflow: auto;
-  position: relative;
-  background-color: #ffffff;
-}
-
-/* A tabela cresce na largura conforme os dados, mas mantém altura natural */
-.nexus-pane-body table {
-  display: table;
-  width: max-content;
-  min-width: 100%;
-  height: auto;
-  border-collapse: collapse;
-  table-layout: auto;
-}
-
-/* Cabeçalho fixo sempre com 30px de altura */
-.nexus-pane-body thead {
-  display: table-header-group;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background-color: #f8fafc;
-}
-
-.nexus-pane-body thead tr {
-  height: 30px;
-}
-
-.nexus-pane-body tbody tr {
-  height: 28px;
-}
-
-.nexus-pane-body th,
-.nexus-pane-body td {
-  white-space: nowrap;
-  padding: 0 12px;
-  text-align: left;
-  vertical-align: middle;
-}
-
-
-
 
 .nexus-tree-split {
   flex: 1;
@@ -1101,16 +1045,6 @@ body.layout-topbar .nexus-nav-bottom {
 /* ==========================================================================
    TABELAS COMPACTAS, FORMULÁRIOS E BOTÕES
    ========================================================================== */
-.nexus-table-wrap {
-  width: 100%;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  min-height: 0;
-  overflow-x: auto;
-  overflow-y: auto;
-}
 
 .nexus-table {
   width: max-content;
@@ -2334,81 +2268,300 @@ body.layout-topbar .nexus-nav-bottom {
   font-weight: 500;
 }
 
-.nexus-scroll-sentinela {
-  display: flex;
+/* ==========================================================================
+   HIERARQUIA DE CORES ESTILO .NET FORM / MDI WORKSPACE
+   ========================================================================== */
+
+:root {
+  /* Fundo clássico de formulário Windows (.NET SystemColors.Control) */
+  --erp-bg: #dce2eb;
+}
+
+body,
+.nexus-main-area,
+#app-screen-container {
+  background-color: #dce2eb !important;
+}
+
+/* Cabeçalho superior da tela (título "Alunos") com borda metálica .NET */
+.nexus-topbar-header {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4f9 100%) !important;
+  border-bottom: 1px solid #9eb0c2 !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* ==========================================================================
+   ABAS INATIVAS VS. ABA ATIVA (ESTILO TABCONTROL .NET)
+   ========================================================================== */
+
+/* Aba inativa (ex: "Contatos") em tom metálico mais escuro que o fundo */
+.nexus-tab-btn:not(.is-active) {
+  background: linear-gradient(180deg, #eef1f6 0%, #d5dce6 100%) !important;
+  border-top: 1px solid #9eb0c2 !important;
+  border-left: 1px solid #9eb0c2 !important;
+  border-right: 1px solid #9eb0c2 !important;
+  border-bottom: 1px solid #9eb0c2 !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
+  padding: 4px 13px !important;
+}
+
+.nexus-tab-btn:not(.is-active):hover {
+  background: linear-gradient(180deg, #f4f8fc 0%, #dce8f5 100%) !important;
+  color: #004578 !important;
+}
+
+/* Aba ativa (ex: "Cadastro de Alunos", "Endereços") elevada e conectada à Toolbar */
+.nexus-slaves-tabs .nexus-tab-btn.is-active,
+.nexus-self-tab-bar .nexus-tab-btn.is-active {
+  background: #f9fafb !important;
+  color: #0f172a !important;
+  font-weight: 600 !important;
+  border-top: 2px solid #0078d4 !important; /* Filete azul superior típico de Tab ativa no .NET/VS */
+  border-left: 1px solid #9eb0c2 !important;
+  border-right: 1px solid #9eb0c2 !important;
+  border-bottom: 1px solid #f9fafb !important;
+  margin-bottom: -1px !important;
+  box-shadow: none !important;
+}
+
+/* Remove borda externa duplicada do container de abas múltiplas */
+.nexus-nested-tabs-body {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Splitters (divisórias entre painéis) discretos sobre o fundo .NET */
+.nexus-splitter:hover,
+.nexus-splitter.is-dragging {
+  background: rgba(0, 120, 212, 0.16) !important;
+}
+
+.nexus-splitter::after {
+  color: #7c8b9e !important;
+}
+/* ==========================================================================
+   DRAWER LATERAL COM O MESMO BACKGROUND DO WORKSPACE (.NET FORM)
+   ========================================================================== */
+
+.nexus-nested-drawer .nexus-slaves-pane,
+.nexus-nested-drawer .nexus-drawer-content {
+  background-color: #dce2eb !important;
+  background: #dce2eb !important;
+}
+
+/* Cabeçalho do Drawer no mesmo estilo metálico da Topbar / ToolStrip */
+.nexus-nested-drawer .nexus-drawer-header {
+  background: linear-gradient(180deg, #ffffff 0%, #eef1f5 100%) !important;
+  border-bottom: 1px solid #9eb0c2 !important;
+  padding: 8px 12px !important;
+}
+
+/* Borda esquerda metálica fechando a gaveta */
+.nexus-nested-drawer .nexus-slaves-pane {
+  border-left: 1px solid #9eb0c2 !important;
+}
+
+/* Mantém o resizer discreto sobre o novo fundo */
+.nexus-drawer-resizer-handle {
+  background: #f8fafc !important;
+  border-color: #9eb0c2 !important;
+}
+/* ==========================================================================
+   REMOVER MARGENS INTERNAS DO DRAWER (DOCK = FILL NA GAVETA)
+   ========================================================================== */
+
+.nexus-nested-drawer .nexus-drawer-content {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Evita borda dupla no topo e nas laterais quando a grade encostar nas bordas do Drawer */
+.nexus-nested-drawer .nexus-drawer-content > .nexus-node-block > .nexus-master-pane > .nexus-pane-header {
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.nexus-nested-drawer .nexus-drawer-content .nexus-pane-filterbar,
+.nexus-nested-drawer .nexus-drawer-content .nexus-table-wrap,
+.nexus-nested-drawer .nexus-drawer-content .nexus-grid-statusbar {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.nexus-nested-drawer .nexus-drawer-content .nexus-grid-statusbar {
+  border-bottom: none !important;
+}
+.nexus-footer-sep {
+  color: #cbd5e1;
+  user-select: none;
+}
+
+.nexus-footer-theme-btn {
+  padding: 2px 8px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--erp-text);
+  background: var(--erp-hover);
+  border: 1px solid var(--erp-border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.nexus-footer-theme-btn:hover {
+  background: var(--erp-primary-soft);
+  border-color: var(--erp-primary);
+  color: var(--erp-primary);
+}
+
+/* Ajuste específico para cantos retos e borda metálica no modo Clássico (.NET) */
+:root[data-ui-theme="classico"] .nexus-app-footer {
+  background: linear-gradient(180deg, #f8f9fb 0%, #e4e8ee 100%) !important;
+  border-top: 1px solid #9eb0c2 !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11.5px;
+}
+
+:root[data-ui-theme="classico"] .nexus-footer-theme-btn {
+  border-radius: 0 !important;
+  border-color: #9eb0c2 !important;
+  background: #ffffff !important;
+  padding: 1px 8px;
+}
+/* ==========================================================================
+   BOTÃO ALTERNAR DARK / LIGHT NA TOPBAR
+   ========================================================================== */
+
+.nexus-topbar-scheme-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
-  padding: 8px 12px;
+  height: 36px;
+  padding: 0 14px;
+  background-color: var(--erp-surface, #ffffff);
+  border: 1px solid var(--erp-border, #e2e8f0);
+  border-radius: 8px;
+  color: var(--erp-text, #1e293b);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.nexus-topbar-scheme-btn:hover {
+  background-color: var(--erp-hover, #f8fafc);
+  border-color: var(--erp-primary, #2563eb);
+}
+
+.nexus-topbar-scheme-btn .nexus-scheme-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Ajuste automático no modo Clássico (.NET) para cantos retos */
+:root[data-ui-theme="classico"] .nexus-topbar-scheme-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 0;
+  border-color: #9eb0c2;
   font-size: 12px;
-  color: #64748b;
-}
-.nexus-scroll-sentinela.is-hidden {
-  min-height: 1px;
-  padding: 0;
-}
-.nexus-mini-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid #cbd5e1;
-  border-top-color: #2563eb;
-  border-radius: 50%;
-  animation: nexusSpin 0.7s linear infinite;
-}
-@keyframes nexusSpin {
-  to { transform: rotate(360deg); }
 }
 
-.nexus-pane-body,
-.nexus-table-wrap {
-  position: relative;
+/* Ajuste no modo Dark */
+:root[data-color-scheme="dark"] .nexus-topbar-scheme-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
 }
 
-.nexus-table {
-  border-collapse: separate;
-  border-spacing: 0;
+:root[data-color-scheme="dark"] .nexus-topbar-scheme-btn:hover {
+  background-color: #334155;
+  border-color: #38bdf8;
+}
+/* ==========================================================================
+   TOPBAR COM BOTÃO DARK / LIGHT ALINHADO À DIREITA
+   ========================================================================== */
+
+.nexus-topbar-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
 }
 
-.nexus-table thead {
-  position: sticky;
-  top: 0;
-  z-index: 15;
+.nexus-topbar-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
 }
 
-.nexus-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: 15;
-  background-color: #f8fafc; /* Garante fundo sólido para não vazar o texto de trás */
-  box-shadow: inset 0 -1px 0 #e2e8f0;
-}
-.nexus-pane-body,
-.nexus-table-wrap {
-  position: relative;
+.nexus-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-.nexus-table {
-  border-collapse: separate;
-  border-spacing: 0;
+.nexus-topbar-scheme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  background-color: var(--erp-surface, #ffffff);
+  border: 1px solid var(--erp-border, #e2e8f0);
+  border-radius: 8px;
+  color: var(--erp-text, #1e293b);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  user-select: none;
 }
 
-.nexus-table thead {
-  position: sticky;
-  top: 0;
-  z-index: 15;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-  will-change: transform;
+.nexus-topbar-scheme-btn:hover {
+  background-color: var(--erp-hover, #f8fafc);
+  border-color: var(--erp-primary, #2563eb);
 }
 
-.nexus-table thead th {
-  background-color: #f8fafc;
-  box-shadow: inset 0 -1px 0 #e2e8f0;
+.nexus-topbar-scheme-btn .nexus-scheme-icon {
+  font-size: 14px;
+  line-height: 1;
 }
 
-/* Estado oculto ao rolar para baixo */
-.nexus-table thead.is-header-hidden {
-  transform: translateY(-100%);
-  opacity: 0;
-  pointer-events: none;
+/* Ajuste no modo Clássico (.NET) */
+:root[data-ui-theme="classico"] .nexus-topbar-scheme-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 0;
+  border-color: #9eb0c2;
+  background: #ffffff;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 12px;
 }
+
+/* Ajuste no modo Dark */
+:root[data-color-scheme="dark"] .nexus-topbar-scheme-btn {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9;
+}
+
+:root[data-color-scheme="dark"] .nexus-topbar-scheme-btn:hover {
+  background-color: #334155;
+  border-color: #38bdf8;
+}
+

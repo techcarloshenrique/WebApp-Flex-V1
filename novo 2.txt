@@ -1,0 +1,5 @@
+
+2. Sincronização de Série e Turma na Grade Superior (Alunos)
+
+• O que está acontecendo: Na grade Enturmação, o aluno está matriculado em 1ª Série / Turma A, mas na grade superior Cadastro de Alunos as colunas Série e Turma aparecem vazias.
+• Como melhorar: Garantir que ao salvar/atualizar uma Enturmação ativa no SupabaseDataService.js (ou via trigger no Supabase), os campos serie, turma e turno da tabela alunos sejam atualizados automaticamente, refletindo na grade superior pela recarga em cascata que acabamos de criar.

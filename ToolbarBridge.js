@@ -116,7 +116,7 @@
       const ocultas = new Set(this._obterColunasOcultas(schema.id));
       const visiveisCount = Math.max(1, colunas.length - ocultas.size);
 
-      table.querySelectorAll('thead th').forEach((th, idx) => {
+      table.querySelectorAll('thead th:not(.nexus-row-header)').forEach((th, idx) => {
         const campo = colunas[idx];
         th.style.display = (campo && ocultas.has(campo.nome)) ? 'none' : '';
       });
@@ -127,13 +127,21 @@
           tdEmpty.colSpan = visiveisCount;
           return;
         }
-        tr.querySelectorAll('td').forEach((td, idx) => {
+        tr.querySelectorAll('td:not(.nexus-row-header)').forEach((td, idx) => {
           const campo = colunas[idx];
           td.style.display = (campo && ocultas.has(campo.nome)) ? 'none' : '';
         });
       });
-    },
 
+      // Sincroniza ordem e visibilidade da FilterBar com as colunas visíveis da tabela
+      const fbInst = window.FilterBarManager?.obter(`fb-${schema.id}`);
+      if (fbInst && typeof fbInst.sincronizarOrdem === 'function') {
+        const ordemVisiveis = colunas
+          .filter((c) => !ocultas.has(c.nome))
+          .map((c) => c.nome);
+        fbInst.sincronizarOrdem(ordemVisiveis);
+      }
+    },
     _criarOpcoesColunas(schema) {
       const colunas = this._resolverColunasTabela(schema);
       const ocultas = new Set(this._obterColunasOcultas(schema.id));
@@ -227,7 +235,7 @@
             if (item.id === 'filtrar') {
               return window.FilterBarManager?.obter(`fb-${schema.id}`)?.alternarVisibilidade();
             }
-            if (item.id === 'atualizar') return await instancia.carregarDados(state.chavePai, false, true, true);
+            if (item.id === 'atualizar') return await instancia.carregarDados(state.chavePai, false, true);
             if (item.id === 'excluir' && typeof window.ScreenBuilderEngine?.opcoesGlobais?.onExcluir === 'function') {
               if (typeof instancia.podeExecutarAcao === 'function' && !instancia.podeExecutarAcao('excluir')) {
                 return null;

@@ -97,10 +97,13 @@
       catalogoUrl: 'Catalogo.xml',
       container: '#app-screen-container',
 
-      onMenuCarregado: (menu) => {
+      onMenuCarregado: async (menu) => {
+        await carregarESincronizarConfiguracoes();
         document.body.classList.remove('layout-sidebar', 'layout-topbar');
         document.body.classList.add(`layout-${menu.layout}`);
         if (menu.layout === 'topbar') document.body.classList.remove('sidebar-collapsed');
+
+
 
         const navTop = document.getElementById('menu-dinamico');
         const navBottom = document.getElementById('menu-dinamico-bottom');
@@ -214,24 +217,20 @@
           String(r.matricula ?? '').toLowerCase().includes(termoLower)
         );
       },
-      dadosIniciais: async (schema, chavePai, opcoes) => {
-        const ehPaginaExtra = opcoes && opcoes.offset > 0;
 
+      dadosIniciais: async (schema, chavePai, opcoes = {}) => {
         if (!primeiraCargaConcluida && window.NexusBoot) {
           NexusBoot.avancar(2, `Sincronizando ${schema.titulo || schema.entidade} com Supabase...`);
         }
-        if (!ehPaginaExtra && window.NexusPaneLoading) {
+        if (window.NexusPaneLoading) {
           NexusPaneLoading.mostrar(schema.id, `Sincronizando ${schema.titulo || schema.entidade}...`);
         }
         try {
           return await SupabaseDataService.buscar(schema, chavePai, opcoes);
         } finally {
-          if (!ehPaginaExtra && !opcoes?.signal?.aborted && window.NexusPaneLoading) {
-            NexusPaneLoading.ocultar(schema.id);
-          }
+          if (window.NexusPaneLoading) NexusPaneLoading.ocultar(schema.id);
         }
       },
-
 
 
       onSalvar: async (schema, payload, chavePai) => {
@@ -241,8 +240,18 @@
             payload.registrado_por = usuarioAtual?.nome || usuarioAtual?.login || 'Sistema';
           }
 
-          const res = await SupabaseDataService.salvar(schema, payload, chavePai);
+          const instAtual = ScreenBuilderEngine.instancias[schema.id];
+          const regAtivo = payload?.[schema.chavePrimaria] ? instAtual?.state?.registroAtivo : null;
+
+          const res = await SupabaseDataService.salvar(schema, payload, chavePai, regAtivo);
           window.FeedbackManager?.sucesso('Registro Salvo', `Os dados em ${schema.titulo} foram gravados com sucesso.`);
+
+          const alvos = window.DataCatalog?.obterAlvosRefresh?.(schema.entidadeId || schema.id) || [];
+          alvos.forEach((recurso) => {
+            document.dispatchEvent(new CustomEvent('nexus:grid-refresh', {
+              detail: { recurso, origem: schema.id, manterSelecao: true }
+            }));
+          });
 
           return res;
         } catch (err) {
@@ -250,6 +259,8 @@
           throw err;
         }
       },
+
+
 
       onExcluir: async (schema, registro) => {
         if (!registro) return false;
@@ -265,6 +276,12 @@
         });
 
         if (!ok) return false;
+
+        const entOrigem = schema.entidadeId || schema.id;
+        // 1º evento visual: aciona o skeleton na linha mestre antes de excluir no banco
+        document.dispatchEvent(new CustomEvent('nexus:grid-row-updating', {
+          detail: { origem: entOrigem }
+        }));
 
         try {
           await SupabaseDataService.excluir(schema, registro);
@@ -289,8 +306,6 @@
       }
 
     });
-
-    await carregarESincronizarConfiguracoes();
 
     if (!primeiraCargaConcluida && window.NexusBoot) {
       primeiraCargaConcluida = true;

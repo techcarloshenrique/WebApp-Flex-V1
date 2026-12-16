@@ -1,15 +1,20 @@
 
-Atualmente, a visibilidade de abas, botões ou campos costuma ser estática. Permitir expressões declarativas diretamente nas tags de layout evita ter que escrever hooks manuais no AppBootstrap.js.
-• O que mudar: Adicionar suporte aos atributos visivelSe e habilitadoSe nas tags <Tela>, <Aba> e <Coluna>.xml
-<!-- Exemplo: Só exibe a aba de transferência se o aluno não estiver ativo -->
-<Tela id="aluno-transferencias" acoplamento="tabs" visivelSe="status != 'Ativo'" ... />
-Use o código com cuidado.
-• Ganho: Regras de negócio visuais ficam 100% no XML, reavaliadas automaticamente a cada troca de registro mestre.
+1. Limpeza de Filtro ao Sair do Modo "Aluno Único" (Command Palette -> Lista Geral)
 
-3. Sistema de Layouts Reutilizáveis e Slots (<Layout> / <Componente>)
+• O atrito: Quando o usuário seleciona um aluno pelo CommandPalette (filtroServidorAtivo = true), a grade fica mostrando apenas aquele aluno. Porém, se o usuário apagar o campo na FilterBar ou clicar em Limpar Filtros, precisamos garantir que filtroServidorAtivo seja resetado para false e que os dados originais paginados voltem imediatamente sem deixar filtro preso em memória.
+• Melhoria: Garantir no onChange da FilterBar (ScreenBuilderEngine.js) que, sempre que todos os filtros forem limpos (!temAlgumFiltro), filtroServidorAtivo seja zerado e a grade recarregue a página 1 completa.
 
-Conforme o sistema cresce, estruturas como "Grade Principal + Drawer de Detalhes + Abas Inferiores" começam a se repetir entre módulos (alunos.xml, ocorrencias.xml, etc.).
-• O que mudar: Criar uma tag <TemplateLayout id="padrao-mestre-detalhe"> que define a estrutura visual com <Slot nome="principal" /> e <Slot nome="lateral" />. As telas apenas herdam esse esqueleto.
-• Ganho: Padronização visual absoluta e redução de 40% a 60% na verbosidade dos arquivos XML.
+2. Ordenação no Servidor (ORDER BY no PostgreSQL) para Tabelas Paginadas
 
+• O atrito: Hoje, clicar no cabeçalho de uma coluna (Nome Completo ▲ ou Matrícula ▼) ordena apenas os registros já carregados em memória (aplicarOrdenacaoLocal). Se alunos ou mensalidades tiver 3.000 registros paginados de 500 em 500, ordenar por nome ordena só a página atual.
+• Melhoria: Quando totalRegistros > limitePagina, repassar ordenacao: state.ordenacao para o SupabaseDataService.buscar aplicar .order(campo, { ascending }) direto no Supabase antes do .range().
 
+3. Cache Inteligente de Lookups com Invalidação Automática
+
+• O atrito: Cada vez que o usuário abre um filtro lookup ou entra em modo de edição inline (ScreenInlineCrud), AppBootstrap.js faz uma nova requisição select completa no Supabase para buscar as opções (ex: lista de turmas, disciplinas, professores, alunos). Nas telas de Turmas, Diário e Notas, isso vai gerar dezenas de chamadas repetidas.
+• Melhoria: Criar um cache em memória com TTL (ex: 60s) dentro de SupabaseDataService.buscarLookupCacheado(entMeta) que é invalidado automaticamente sempre que SupabaseDataService.salvar ou excluir alterar aquela tabela.
+
+4. Auto-seleção e Destaque Visual do Painel Focado (Multi-Split)
+
+• O atrito: Com KeyboardShortcutsManager ativo (Alt+N, F2, F5), quando a tela tem 3 ou 4 painéis simultâneos (Alunos + Enturmação + Endereços), o usuário não sabe visualmente qual painel está com o foco ativo para receber o atalho de teclado.
+• Melhoria: Adicionar uma borda/indicador sutil no cabeçalho do painel ativo (.nexus-master-pane.is-focused-pane) ao clicar ou navegar nele, dando clareza imediata de onde Alt+N ou F2 vai atuar.
