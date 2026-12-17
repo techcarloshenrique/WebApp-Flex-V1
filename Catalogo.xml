@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Catalogo sistema="Nexus ERP" versao="5.2">
+<Catalogo sistema="Nexus ERP" versao="5.4">
 
   <ContextMenuGlobal titulo="Nexus ERP">
     <Acao id="atualizar_tudo" label="Recarregar Tela Atual" atalho="F5" />
@@ -16,5 +16,7 @@
   <Importar src="modules/aluno/aluno.xml" />
   <Importar src="modules/ocorrencia/ocorrencia.xml" />
   <Importar src="modules/sistema/sistema.xml" />
+  <Importar src="modules/sistema/menu.xml" />
+
 
 </Catalogo>

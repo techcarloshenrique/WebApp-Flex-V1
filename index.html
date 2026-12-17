@@ -27,6 +27,10 @@
   <link rel="stylesheet" href="menu.css" />
   <link rel="stylesheet" href="assets/css/theme-classic.css" />
   <link rel="stylesheet" href="assets/css/theme-modern.css?v=3" />
+  <link rel="stylesheet" href="assets/css/sidebar-classico.css" />
+  <link rel="stylesheet" href="assets/css/sidebar-moderno.css" />
+
+
 </head>
 <body class="layout-sidebar">
 
@@ -98,18 +102,7 @@
 
   </div>
 
-  <script>
-    // Exemplo de atualização automática do texto do botão
-    document.addEventListener('nexus:theme-changed', (e) => {
-      const btn = document.getElementById('btn-toggle-ui-theme');
-      if (btn) {
-        btn.textContent = e.detail.tema === 'classico'
-          ? 'Visual: Clássico (.NET)'
-          : 'Visual: Moderno';
-      }
-    });
 
-  </script>
 <script src="js/supabase-js@2.js"></script>
 <script src="core/ui/FeedbackManager.js"></script>
 <script src="core/ui/FilterBarManager.js"></script>
@@ -117,12 +110,14 @@
 <script src="core/ui/BootFeedback.js"></script>
 <script src="core/ui/PaneLoading.js"></script>
 <script src="DataCatalog.js"></script>
+<script src="js/LocalStorageAdapter.js"></script>
 
 <script src="core/ui/XmlErrorOverlay.js"></script>
 <script src="core/ui/ScreenInlineCrud.js"></script>
 <script src="core/ui/LookupPickerModal.js"></script>
 <script src="core/ui/FieldRendererEngine.js"></script>
 <script src="core/ui/FormModalEngine.js"></script>
+<script src="js/MenuService.js"></script>
 <script src="core/data/SupabaseDataService.js"></script>
 <script src="ToolbarManager.js"></script>
 <script src="ToolbarBridge.js"></script>
@@ -133,8 +128,9 @@
 <script src="core/ui/CommandPalett.js"></script>
 <script src="core/ui/KeyboardShortcutsManager.js?v=2"></script>
 
-
-<script src="ScreenBuilderEngine.js"></script>
+<script src="core/ui/TreeMenuRenderer.js"></script>
+<script src="js/ScreenBuilderTabsIsolation.js"></script>
+<script src="js/ScreenBuilderEngine.js"></script>
 <script src="js/AppBootstrap.js"></script>
 
 
