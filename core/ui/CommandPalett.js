@@ -26,6 +26,49 @@ window.CommandPalette = window.CommandPalett = (() => {
     }
   }
 
+  function obterComandosSistema() {
+    const layoutAtual = document.body.classList.contains('layout-topbar') ? 'Topo' : 'Lateral';
+    const esquemaAtual = document.documentElement.getAttribute('data-color-scheme') === 'dark' ? 'Escuro' : 'Claro';
+
+    return [
+      {
+        id: 'alternar-menu-layout',
+        titulo: 'Alternar Menu (Lateral / Topo)',
+        desc: `Orientação atual: ${layoutAtual} — alternar entre barra lateral e barra superior`,
+        icone: '🧭',
+        keywords: 'menu lateral topo topbar sidebar layout orientacao barra',
+        executar: () => {
+          let novo = 'topbar';
+          if (window.NexusMenuLayout?.alternar) {
+            novo = window.NexusMenuLayout.alternar();
+          } else {
+            const virouTopbar = document.body.classList.toggle('layout-topbar');
+            document.body.classList.toggle('layout-sidebar', !virouTopbar);
+            novo = virouTopbar ? 'topbar' : 'sidebar';
+          }
+          notificar('info', 'Layout do Menu Alterado', `Exibindo menu no modo ${novo === 'topbar' ? 'Topo (Horizontal)' : 'Lateral (Sidebar)'}.`);
+        }
+      },
+      {
+        id: 'alternar-tema-cores',
+        titulo: 'Alternar Tema Claro / Escuro (Light / Dark)',
+        desc: `Esquema atual: ${esquemaAtual} — alternar aparência global`,
+        icone: '🌓',
+        keywords: 'tema claro escuro dark light aparencia cor',
+        executar: () => {
+          const btnTema = document.querySelector('.nexus-topbar-scheme-btn');
+          if (btnTema) {
+            btnTema.click();
+          } else {
+            const atual = document.documentElement.getAttribute('data-color-scheme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-color-scheme', atual);
+            localStorage.setItem('nexus_color_scheme', atual);
+          }
+        }
+      }
+    ];
+  }
+
   function _obterMapaRotas() {
     const mapa = {};
     const menuCfg = window.ScreenBuilderEngine?.menuConfig;
@@ -111,7 +154,6 @@ window.CommandPalette = window.CommandPalett = (() => {
         }
       }
     ];
-
     const customizadas = Object.entries(_obterMapaRotas())
       .filter(([rota, cfg]) => cfg && cfg.acaoAluno && usuarioTemAcesso({ rota }))
       .map(([rota, cfg]) => ({
@@ -130,6 +172,7 @@ window.CommandPalette = window.CommandPalett = (() => {
   }
 
   function getChaveUnica(item) {
+    if (item.tipo === 'comando') return `comando:${item.dados.id}`;
     if (item.tipo === 'pagina') return `pagina:${item.dados.rota}`;
     if (item.tipo === 'subacao') return `subacao:${item.dados.id}`;
     return `aluno:${item.dados.matricula || item.dados.id || item.dados.nome}`;
@@ -150,16 +193,22 @@ window.CommandPalette = window.CommandPalett = (() => {
 
   function obterFavoritos() {
     const mapa = _obterMapaRotas();
-    return lerStorage(STORAGE_FAVORITOS).filter((item) =>
-      item.tipo === 'pagina' ? (Boolean(mapa[item.dados?.rota]) && usuarioTemAcesso(item.dados)) : true
-    );
+    const cmds = new Set(obterComandosSistema().map((c) => c.id));
+    return lerStorage(STORAGE_FAVORITOS).filter((item) => {
+      if (item.tipo === 'comando') return cmds.has(item.dados?.id);
+      if (item.tipo === 'pagina') return Boolean(mapa[item.dados?.rota]) && usuarioTemAcesso(item.dados);
+      return true;
+    });
   }
 
   function obterRecentes() {
     const mapa = _obterMapaRotas();
-    return lerStorage(STORAGE_RECENTES).filter((item) =>
-      item.tipo === 'pagina' ? (Boolean(mapa[item.dados?.rota]) && usuarioTemAcesso(item.dados)) : true
-    );
+    const cmds = new Set(obterComandosSistema().map((c) => c.id));
+    return lerStorage(STORAGE_RECENTES).filter((item) => {
+      if (item.tipo === 'comando') return cmds.has(item.dados?.id);
+      if (item.tipo === 'pagina') return Boolean(mapa[item.dados?.rota]) && usuarioTemAcesso(item.dados);
+      return true;
+    });
   }
 
   function isFavorito(item) {
@@ -167,6 +216,7 @@ window.CommandPalette = window.CommandPalett = (() => {
     const chave = getChaveUnica(item);
     return obterFavoritos().some((fav) => getChaveUnica(fav) === chave);
   }
+
   function alternarFavorito(idx, event) {
     if (event) { event.stopPropagation(); event.preventDefault(); }
     const item = resultadosAtuais.at(Number(idx));
@@ -185,7 +235,10 @@ window.CommandPalette = window.CommandPalett = (() => {
         notificar('aviso', `Limite de ${MAX_FAVORITOS} favoritos atingido`);
         return;
       }
-      favoritos.push({ tipo: item.tipo, dados: item.dados });
+      const dadosSalvar = item.tipo === 'comando'
+        ? { id: item.dados.id, titulo: item.dados.titulo, desc: item.dados.desc, icone: item.dados.icone }
+        : item.dados;
+      favoritos.push({ tipo: item.tipo, dados: dadosSalvar });
       salvarStorage(STORAGE_FAVORITOS, favoritos);
       notificar('sucesso', 'Fixado nos favoritos!');
     }
@@ -196,7 +249,10 @@ window.CommandPalette = window.CommandPalett = (() => {
     if (item.tipo === 'subacao') return;
     const chave = getChaveUnica(item);
     let recentes = lerStorage(STORAGE_RECENTES).filter((rec) => getChaveUnica(rec) !== chave);
-    recentes.unshift({ tipo: item.tipo, dados: item.dados });
+    const dadosSalvar = item.tipo === 'comando'
+      ? { id: item.dados.id, titulo: item.dados.titulo, desc: item.dados.desc, icone: item.dados.icone }
+      : item.dados;
+    recentes.unshift({ tipo: item.tipo, dados: dadosSalvar });
     if (recentes.length > MAX_RECENTES) recentes = recentes.slice(0, MAX_RECENTES);
     salvarStorage(STORAGE_RECENTES, recentes);
   }
@@ -224,7 +280,6 @@ window.CommandPalette = window.CommandPalett = (() => {
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-
   function initStyles() {
     const antigo = document.getElementById('erp-cmd-palette-styles');
     if (antigo) antigo.remove();
@@ -370,6 +425,7 @@ window.CommandPalette = window.CommandPalett = (() => {
       .erp-cmd-item.active {
         outline: 1px solid var(--erp-primary, #2563eb);
       }
+
       .erp-cmd-actions {
         display: flex;
         align-items: center;
@@ -432,6 +488,18 @@ window.CommandPalette = window.CommandPalett = (() => {
         flex-shrink: 0;
       }
 
+      .erp-cmd-cmd-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--erp-primary, #2563eb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+      }
       .erp-cmd-footer {
         display: flex;
         justify-content: space-between;
@@ -503,7 +571,7 @@ window.CommandPalette = window.CommandPalett = (() => {
             type="text"
             id="erp-cmd-input"
             class="erp-cmd-input"
-            placeholder="Buscar estudante ou digite > para abrir uma página..."
+            placeholder="Buscar estudante, comando ou digite > para páginas..."
             autocomplete="off"
           />
           <button type="button" id="erp-cmd-refresh" class="erp-cmd-kbd" style="cursor:pointer;" title="Atualizar lista de alunos">↻ Sincronizar</button>
@@ -515,7 +583,7 @@ window.CommandPalette = window.CommandPalett = (() => {
         <div id="erp-cmd-results" class="erp-cmd-results"></div>
 
         <div class="erp-cmd-footer">
-          <span id="erp-cmd-footer-hint">↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas</span>
+          <span id="erp-cmd-footer-hint">↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas e Comandos</span>
           <span id="erp-cmd-count">0 estudantes em cache</span>
         </div>
       </div>
@@ -630,11 +698,11 @@ window.CommandPalette = window.CommandPalett = (() => {
 
     const footerHint = document.getElementById('erp-cmd-footer-hint');
     if (footerHint) {
-      footerHint.innerHTML = '↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas';
+      footerHint.innerHTML = '↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas e Comandos';
     }
 
     if (inputEl) {
-      inputEl.placeholder = 'Buscar estudante ou digite > para abrir uma página...';
+      inputEl.placeholder = 'Buscar estudante, comando ou digite > para páginas...';
       inputEl.value = termoAntesSubmenu;
       inputEl.focus();
     }
@@ -733,7 +801,6 @@ window.CommandPalette = window.CommandPalett = (() => {
             status: a.status || (Array.isArray(a.enturmacao) && a.enturmacao.some((e) => Number(e.ano_vigencia) === anoAtual) ? 'ativo' : 'inativo')
           }));
         }
-
       } else if (typeof erpApiGet === 'function') {
         const res = await erpApiGet({ recurso: 'alunos', pagina: 1, itensPorPagina: 5000 }, { silencioso: true });
         if (res && res.success && Array.isArray(res.data)) alunosCache = res.data;
@@ -767,6 +834,10 @@ window.CommandPalette = window.CommandPalett = (() => {
     const apenasPaginas = raw.startsWith('>');
     const termo = (apenasPaginas ? raw.slice(1) : raw).toLowerCase().trim();
 
+    const comandosFiltrados = obterComandosSistema()
+      .filter((c) => !termo || c.titulo.toLowerCase().includes(termo) || c.desc.toLowerCase().includes(termo) || c.keywords.toLowerCase().includes(termo))
+      .map((c) => ({ tipo: 'comando', dados: c, secao: '⚡ Comandos Rápidos' }));
+
     const paginasFiltradas = obterPaginasSistema().filter((p) => {
       if (!usuarioTemAcesso(p)) return false;
       if (!termo) return true;
@@ -776,10 +847,10 @@ window.CommandPalette = window.CommandPalett = (() => {
         p.rota.toLowerCase().includes(termo) ||
         p.keywords.toLowerCase().includes(termo)
       );
-    }).map((p) => ({ tipo: 'pagina', dados: p }));
+    }).map((p) => ({ tipo: 'pagina', dados: p, secao: 'Páginas & Módulos' }));
 
     if (apenasPaginas) {
-      resultadosAtuais = paginasFiltradas;
+      resultadosAtuais = [...comandosFiltrados, ...paginasFiltradas];
       renderizarLista(termo, true, false);
       return;
     }
@@ -794,13 +865,11 @@ window.CommandPalette = window.CommandPalett = (() => {
 
       const chavesTopo = new Set([...chavesFav, ...recentes.map(getChaveUnica)]);
 
-      const paginasSugeridas = paginasFiltradas
-        .filter((p) => !chavesTopo.has(getChaveUnica(p)))
-        .slice(0, 3)
-        .map((p) => ({ ...p, secao: 'Páginas & Módulos' }));
+      const comandosSugeridos = comandosFiltrados.filter((c) => !chavesTopo.has(getChaveUnica(c)));
+      const paginasSugeridas = paginasFiltradas.filter((p) => !chavesTopo.has(getChaveUnica(p))).slice(0, 3);
 
       if (carregando && alunosCache.length === 0) {
-        resultadosAtuais = [...favoritos, ...recentes, ...paginasSugeridas];
+        resultadosAtuais = [...favoritos, ...recentes, ...comandosSugeridos, ...paginasSugeridas];
         renderizarLista('', false, true);
         return;
       }
@@ -810,13 +879,13 @@ window.CommandPalette = window.CommandPalett = (() => {
         .filter((a) => !chavesTopo.has(getChaveUnica(a)))
         .slice(0, 5);
 
-      resultadosAtuais = [...favoritos, ...recentes, ...paginasSugeridas, ...alunosSugeridos];
+      resultadosAtuais = [...favoritos, ...recentes, ...comandosSugeridos, ...paginasSugeridas, ...alunosSugeridos];
       renderizarLista('', false, false);
       return;
     }
 
     if (carregando && alunosCache.length === 0) {
-      resultadosAtuais = paginasFiltradas.slice(0, 4).map((p) => ({ ...p, secao: 'Páginas & Módulos' }));
+      resultadosAtuais = [...comandosFiltrados, ...paginasFiltradas.slice(0, 4)];
       renderizarLista(termo, false, true);
       return;
     }
@@ -834,11 +903,9 @@ window.CommandPalette = window.CommandPalett = (() => {
       .slice(0, 10)
       .map((a) => ({ tipo: 'aluno', dados: a, secao: 'Estudantes' }));
 
-    const paginasBusca = paginasFiltradas.slice(0, 4).map((p) => ({ ...p, secao: 'Páginas & Módulos' }));
-    resultadosAtuais = [...paginasBusca, ...alunosFiltrados];
+    resultadosAtuais = [...comandosFiltrados, ...paginasFiltradas.slice(0, 4), ...alunosFiltrados];
     renderizarLista(termo, false, false);
   }
-
   function renderizarLista(termo, apenasPaginas, exibindoLoadingAlunos = false) {
     if (!listaEl) return;
 
@@ -891,7 +958,21 @@ window.CommandPalette = window.CommandPalett = (() => {
       const fixado = isFavorito(item);
       const botaoFavorito = `<button type="button" class="erp-cmd-pin-btn ${fixado ? 'pinned' : ''}" title="${fixado ? 'Remover dos favoritos' : 'Fixar nos favoritos (máx. 3)'}" onclick="CommandPalett.alternarFavorito(${idx}, event)">${fixado ? '★' : '☆'}</button>`;
 
-      if (item.tipo === 'pagina') {
+      if (item.tipo === 'comando') {
+        const c = item.dados;
+        partesHtml.push(
+          `<div class="erp-cmd-item ${activeClass}" data-cmd-idx="${idx}" onclick="CommandPalett.selecionarPorIndice(${idx})" onmouseenter="CommandPalett.destacarIndice(${idx})">` +
+            '<div style="display:flex; align-items:center; gap:12px; min-width:0;">' +
+              `<div class="erp-cmd-cmd-icon">${c.icone || '⚡'}</div>` +
+              '<div style="min-width:0;">' +
+                `<div style="font-weight: 600; font-size: 0.92rem;">${escapeHTML(c.titulo)}</div>` +
+                `<div style="font-size: 0.78rem; color: var(--erp-muted);">${escapeHTML(c.desc)}</div>` +
+              '</div>' +
+            '</div>' +
+            `<div class="erp-cmd-actions">${botaoFavorito}<span class="erp-cmd-kbd">Executar ↵</span></div>` +
+          '</div>'
+        );
+      } else if (item.tipo === 'pagina') {
         const p = item.dados;
         partesHtml.push(
           `<div class="erp-cmd-item ${activeClass}" data-cmd-idx="${idx}" onclick="CommandPalett.selecionarPorIndice(${idx})" onmouseenter="CommandPalett.destacarIndice(${idx})">` +
@@ -956,46 +1037,6 @@ window.CommandPalette = window.CommandPalett = (() => {
     if (item) executarItem(item);
   }
 
-  function ativarEDestacarPainel(painelAlvoId) {
-    if (!painelAlvoId) return;
-
-    // 1. Se o painel alvo estiver dentro de uma aba (tabs), clica no botão da aba correspondente
-    const tabBtn = document.querySelector(`.nexus-tab-btn[data-target="${painelAlvoId}"]`);
-    if (tabBtn && !tabBtn.classList.contains('is-active')) {
-      tabBtn.click();
-    }
-
-    const painelEl = document.querySelector(`[data-screen-id="${painelAlvoId}"]`);
-    if (!painelEl) return;
-
-    // 2. Se estiver dentro de um split horizontal/vertical muito comprimido (< 280px), expande suavemente
-    const treePane = painelEl.closest('.nexus-tree-pane');
-    const splitWrap = treePane?.parentElement;
-    if (treePane && splitWrap?.classList.contains('nexus-tree-split')) {
-      const isHoriz = splitWrap.classList.contains('is-horizontal');
-      const rect = treePane.getBoundingClientRect();
-      const tamanhoAtual = isHoriz ? rect.width : rect.height;
-      const tamanhoTotal = isHoriz ? splitWrap.getBoundingClientRect().width : splitWrap.getBoundingClientRect().height;
-
-      if (tamanhoAtual < 280 && tamanhoTotal > 560) {
-        const novoTamanho = Math.round(tamanhoTotal * 0.55);
-        treePane.style.flex = `0 0 ${novoTamanho}px`;
-        treePane.style[isHoriz ? 'width' : 'height'] = `${novoTamanho}px`;
-      }
-    }
-
-    // 3. Foca o painel para os atalhos de teclado (Alt+N / F2) e aplica destaque visual temporário
-    painelEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    painelEl.classList.remove('nexus-pane-spotlight');
-    void painelEl.offsetWidth; // força reflow para reiniciar animação se clicar 2x
-    painelEl.classList.add('nexus-pane-spotlight');
-
-    setTimeout(() => {
-      painelEl.classList.remove('nexus-pane-spotlight');
-    }, 2200);
-  }
-
-
   async function focarAlunoNaTela(aluno, painelAlvoId = null) {
     if (!aluno) return;
     const engine = window.ScreenBuilderEngine;
@@ -1008,7 +1049,6 @@ window.CommandPalette = window.CommandPalett = (() => {
     const instAlunos = engine?.instancias?.['alunos'];
     if (!instAlunos) return;
 
-    // Aplica filtro exato pelo estudante escolhido para exibir somente ele na grade
     const filtroAluno = aluno.matricula
       ? { matricula: aluno.matricula }
       : { nome: aluno.nome };
@@ -1019,7 +1059,6 @@ window.CommandPalette = window.CommandPalett = (() => {
 
     await instAlunos.carregarDados(null, true, true);
 
-    // Sincroniza visualmente a FilterBar e abre para indicar que há um filtro ativo
     const fb = window.FilterBarManager?.obter?.('fb-alunos');
     if (fb) {
       fb.definirValores?.(filtroAluno);
@@ -1039,7 +1078,6 @@ window.CommandPalette = window.CommandPalett = (() => {
       painelEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
-
 
   async function executarSubAcaoAluno(subacao, aluno) {
     registrarRecente({ tipo: 'aluno', dados: aluno });
@@ -1065,6 +1103,16 @@ window.CommandPalette = window.CommandPalett = (() => {
       return;
     }
 
+    if (item.tipo === 'comando') {
+      registrarRecente({ tipo: 'comando', dados: item.dados });
+      fechar();
+      const cmdAtual = obterComandosSistema().find((c) => c.id === item.dados.id) || item.dados;
+      if (typeof cmdAtual.executar === 'function') {
+        await cmdAtual.executar();
+      }
+      return;
+    }
+
     registrarRecente({ tipo: item.tipo, dados: item.dados });
 
     if (item.tipo === 'pagina') {
@@ -1077,7 +1125,6 @@ window.CommandPalette = window.CommandPalett = (() => {
     fechar();
     await focarAlunoNaTela(aluno);
   }
-
   function abrir(modoInicial = '') {
     if (fecharTimer) {
       clearTimeout(fecharTimer);
@@ -1097,11 +1144,11 @@ window.CommandPalette = window.CommandPalett = (() => {
 
     const footerHint = document.getElementById('erp-cmd-footer-hint');
     if (footerHint) {
-      footerHint.innerHTML = '↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas';
+      footerHint.innerHTML = '↑↓ Navegar • Enter Abrir • <strong>Tab/→</strong> Ações do Aluno • <strong>&gt;</strong> Páginas e Comandos';
     }
 
     modalEl.style.display = 'flex';
-    inputEl.placeholder = 'Buscar estudante ou digite > para abrir uma página...';
+    inputEl.placeholder = 'Buscar estudante, comando ou digite > para páginas...';
     inputEl.value = modoInicial;
 
     requestAnimationFrame(() => {
@@ -1157,7 +1204,7 @@ window.CommandPalette = window.CommandPalett = (() => {
         return;
       }
 
-      if (ctrlOuCmd && !e.altKey && e.shiftKey && tecla === 'p') {
+      if (ctrlOuCmd && !e.altKey && !e.shiftKey && tecla === 'p') {
         e.preventDefault();
         e.stopImmediatePropagation();
         abrir('>');

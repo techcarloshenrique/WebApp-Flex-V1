@@ -21,6 +21,71 @@
     }
   };
 
+  let _canvasMedicao = null;
+  function _medirTextoPx(texto, el) {
+    if (!texto) return 0;
+    if (!_canvasMedicao) _canvasMedicao = document.createElement('canvas');
+    const ctx = _canvasMedicao.getContext('2d');
+    const cs = el ? window.getComputedStyle(el) : null;
+    ctx.font = cs ? `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}` : '400 13px sans-serif';
+    return Math.ceil(ctx.measureText(String(texto)).width);
+  }
+
+  function _ajustarLarguraInputInline(el) {
+    if (!el || !el.isConnected) return;
+    const tag = el.tagName;
+
+    if (tag === 'SELECT') {
+      const textoOpcao = el.options[el.selectedIndex]?.text || el.value || 'Selecione...';
+      const larguraPx = Math.max(88, _medirTextoPx(textoOpcao, el) + 38);
+      el.style.width = `${larguraPx}px`;
+      el.style.minWidth = `${larguraPx}px`;
+      el.style.maxWidth = 'none';
+      return;
+    }
+
+    if (tag === 'INPUT' && el.type !== 'checkbox' && el.type !== 'hidden') {
+      if (el.type === 'date') {
+        el.style.width = '136px';
+        el.style.minWidth = '136px';
+        el.style.maxWidth = 'none';
+        return;
+      }
+      if (el.type === 'time') {
+        el.style.width = '96px';
+        el.style.minWidth = '96px';
+        el.style.maxWidth = 'none';
+        return;
+      }
+
+      const textoRef = el.value !== '' ? el.value : (el.placeholder || '');
+      const extraPadding = el.classList.contains('nexus-inline-readonly') ? 22 : 28;
+      const minPx = el.classList.contains('nexus-inline-readonly') ? 44 : 64;
+      const larguraPx = Math.max(minPx, _medirTextoPx(textoRef, el) + extraPadding);
+
+      el.style.width = `${larguraPx}px`;
+      el.style.minWidth = `${larguraPx}px`;
+      el.style.maxWidth = 'none';
+    }
+  }
+
+  function _vincularAutoWidthInline(tr) {
+    if (!tr) return;
+    const aplicarTodos = () => {
+      tr.querySelectorAll('input.nexus-input, select.nexus-input').forEach((el) => {
+        _ajustarLarguraInputInline(el);
+      });
+    };
+
+    tr.querySelectorAll('input.nexus-input, select.nexus-input').forEach((el) => {
+      el.addEventListener('input', () => _ajustarLarguraInputInline(el));
+      el.addEventListener('change', () => _ajustarLarguraInputInline(el));
+    });
+
+    aplicarTodos();
+    requestAnimationFrame(aplicarTodos);
+  }
+
   function validarCpf(cpf) {
     const d = String(cpf || '').replace(/\D/g, '');
     if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
@@ -60,11 +125,10 @@
   function gerarControleHtml(campo, valorAtual, ehNovo) {
     const valBase = resolverValorInicial(campo, valorAtual, ehNovo);
     const ehRelacaoEditavel = Boolean(campo.relacaoEditavel);
-
     const bloqueado = Boolean(campo.somenteLeitura || (!ehRelacaoEditavel && (campo.virtual || campo.relacao)) || typeof campo.calcular === 'function');
 
     if (bloqueado) {
-      return `<input type="text" data-campo="${campo.nome}" class="nexus-input nexus-inline-readonly" value="${escaparAttr(valBase)}" readonly disabled>`;
+      return `<input type="text" data-campo="${campo.nome}" class="nexus-input nexus-inline-readonly" style="color:#f87171 !important;" value="${escaparAttr(valBase)}" readonly disabled>`;
     }
     if ((campo.tipo === 'lookup' || campo.lookupEntidade) && global.FieldRendererEngine) {
       return global.FieldRendererEngine.renderizarCampo(campo, valBase, {
@@ -90,9 +154,6 @@
     const valFormatado = tipo === 'date' && valBase ? String(valBase).slice(0, 10) : valBase;
     return `<input type="${tipo}" data-campo="${campo.nome}" class="nexus-input" value="${escaparAttr(valFormatado)}" placeholder="${escaparAttr(campo.titulo)}">`;
   }
-
-
-
   const ScreenInlineCrud = {
     sessoesAtivas: new Map(),
 
@@ -130,15 +191,12 @@
         return null;
       }
 
-      const tbody = container.querySelector('.nexus-table tbody');
+      const ehArvore = instancia.schema?.modo === 'arvore';
+      const tbody = container.querySelector(ehArvore ? '.nexus-tree-table tbody' : '.nexus-table tbody');
       if (!tbody) return null;
       if (tbody.querySelector('.nexus-td-empty')) tbody.innerHTML = '';
 
       const registroAnterior = instancia.state.registroAtivo;
-      const tr = document.createElement('tr');
-      tr.className = 'nexus-inline-new-row';
-      tbody.appendChild(tr);
-
       const dadosIniciais = dadosBaseOverride ? { ...dadosBaseOverride } : {};
 
       const colsEntidade = global.DataCatalog?.obterColunas?.(instancia.schema.entidadeId || instancia.schema.id) || [];
@@ -151,6 +209,29 @@
       if (instancia.schema.chaveEstrangeira && instancia.state.chavePai) {
         dadosIniciais[instancia.schema.chaveEstrangeira] = instancia.state.chavePai;
       }
+
+      const tr = document.createElement('tr');
+      tr.className = ehArvore ? 'nexus-tree-row nexus-inline-new-row' : 'nexus-inline-new-row';
+
+      if (ehArvore) {
+        if (!dadosIniciais.grupo_superior && registroAnterior) {
+          const ehGrupoSel = registroAnterior.nivel_arvore === 'grupo';
+          dadosIniciais.grupo_superior = ehGrupoSel ? registroAnterior.id : (registroAnterior.grupo_superior || null);
+        }
+
+        const trPai = dadosIniciais.grupo_superior
+          ? tbody.querySelector(`tr.nexus-tree-row[data-node-id="${dadosIniciais.grupo_superior}"]`)
+          : null;
+
+        if (trPai && trPai.nextElementSibling) {
+          tbody.insertBefore(tr, trPai.nextElementSibling);
+        } else {
+          tbody.appendChild(tr);
+        }
+      } else {
+        tbody.appendChild(tr);
+      }
+
       instancia.state.registroAtivo = dadosIniciais;
 
       const sessao = this._ativarLinha(instancia, tr, dadosIniciais, true, () => {
@@ -163,6 +244,7 @@
       tr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return sessao;
     },
+
     editarLinha(instancia, tr, registro) {
       if (!instancia || !registro) return null;
 
@@ -202,6 +284,7 @@
           }
           if (tipoMascara && MASCARAS[tipoMascara]) {
             input.value = MASCARAS[tipoMascara](input.value);
+            _ajustarLarguraInputInline(input);
           }
         });
       });
@@ -230,7 +313,6 @@
       }
       return true;
     },
-
     _ativarLinha(instancia, tr, dadosBase, ehNovo, onEncerrar) {
       const { schema, state } = instancia;
       tr.classList.add('nexus-inline-editing', 'is-selected');
@@ -239,9 +321,8 @@
 
       const tabela = tr.closest('table');
       const temRowHeader = Boolean(tabela?.querySelector('thead th.nexus-row-header'));
-      // Ignora o RowHeader ao mapear os cabeçalhos de dados
       const ths = tabela
-        ? Array.from(tabela.querySelectorAll('thead th:not(.nexus-row-header)'))
+        ? Array.from(tabela.querySelectorAll('thead th[data-sort-col]'))
         : [];
 
       const colunasRenderizar = ths.length > 0
@@ -260,10 +341,13 @@
         ? `<td class="nexus-row-header" aria-hidden="true"></td>`
         : '';
 
+
       tr.innerHTML = rowHeaderHtml + colunasRenderizar.map(({ campo: c, display, largura }) => {
         let val = '';
         if (typeof c.calcular === 'function') {
           val = c.calcular(dadosBase) ?? '';
+        } else if (c.tipo === 'lookup' || c.lookupEntidade) {
+          val = dadosBase[c.nome] ?? '';
         } else if (c.relacao) {
           const alvo = Array.isArray(dadosBase[c.relacao]) ? dadosBase[c.relacao][0] : dadosBase[c.relacao];
           val = alvo?.[c.campoDestino || c.nome] ?? dadosBase[c.nome] ?? '';
@@ -279,8 +363,12 @@
         ].filter(Boolean).join(' ');
 
         const styleParts = [];
-        if (display === 'none') styleParts.push('display:none');
-        if (largura) styleParts.push(`width:${largura}`, `min-width:${largura}`, `max-width:${largura}`);
+        if (display === 'none') {
+          styleParts.push('display:none');
+        } else {
+          styleParts.push('width:auto', 'max-width:none');
+          if (largura) styleParts.push(`min-width:${largura}`);
+        }
 
         const clsAttr = tdClasses ? ` class="${tdClasses}"` : '';
         const stAttr = styleParts.length ? ` style="${styleParts.join(';')}"` : '';
@@ -295,7 +383,6 @@
         });
       }
 
-
       const camposLookup = schema.campos.filter((c) => c.tipo === 'lookup' || c.lookupEntidade);
       if (camposLookup.length > 0 && global.FieldRendererEngine) {
         global.FieldRendererEngine.vincularInteracoes(tr, camposLookup, {
@@ -305,6 +392,8 @@
       }
 
       this._vincularMascaras(tr, schema);
+      _vincularAutoWidthInline(tr);
+
       tr.querySelector('input:not([disabled]):not([type="hidden"]), select:not([disabled])')?.focus();
       global.ToolbarBridge?.alternarEstadoEdicao(schema.id, true);
 
@@ -325,8 +414,7 @@
 
         if (!this._validarPayload(tr, schema, payload)) return false;
 
-
-        // 1º evento visual: aciona o skeleton imediatamente na linha mestre vinculada
+        tr.classList.add('is-row-updating');
         document.dispatchEvent(new CustomEvent('nexus:grid-row-updating', {
           detail: { origem: schema.entidadeId || schema.id }
         }));
@@ -336,7 +424,7 @@
             await global.ScreenBuilderEngine.opcoesGlobais.onSalvar(schema, payload, state.chavePai);
           }
         } catch (err) {
-          // Remove o skeleton da linha mestre se o salvamento falhar
+          tr.classList.remove('is-row-updating');
           const alvos = global.DataCatalog?.obterAlvosRefresh?.(schema.entidadeId || schema.id) || [];
           alvos.forEach((rec) => global.ScreenBuilderEngine?.instancias?.[rec]?.marcarLinhaAtualizando?.(false));
           throw err;
@@ -356,6 +444,10 @@
       };
 
       const cancelar = () => onEncerrar();
+
+      tr.querySelector('[data-inline-save]')?.addEventListener('click', (e) => { e.stopPropagation(); salvar(); });
+      tr.querySelector('[data-inline-cancel]')?.addEventListener('click', (e) => { e.stopPropagation(); cancelar(); });
+
       tr.addEventListener('keydown', (e) => {
         const ehLookupOuCep = e.target.classList?.contains('nexus-lookup-input-unico')
           || e.target.dataset?.campo === 'cep'
@@ -367,11 +459,9 @@
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelar(); }
       });
 
-
       const sessao = { tr, salvar, cancelar };
       this.sessoesAtivas.set(schema.id, sessao);
       return sessao;
-
     }
   };
 

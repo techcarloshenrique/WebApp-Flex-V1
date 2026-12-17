@@ -1,0 +1,35 @@
+<div class="nexus-storage-all" style="padding:14px; display:flex; flex-direction:column; gap:12px; height:100%; box-sizing:border-box; background:var(--erp-surface); color:var(--erp-text);">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--erp-border); padding-bottom:10px;">
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div>
+        <span style="font-size:11px; color:var(--erp-text-muted); display:block;">Total de Chaves</span>
+        <strong style="font-size:14px;" data-bind-text="total_chaves">0</strong>
+      </div>
+      <div>
+        <span style="font-size:11px; color:var(--erp-text-muted); display:block;">Espaço Ocupado</span>
+        <strong style="font-size:14px;" data-bind-text="tamanho_total">0 B</strong>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button"
+              class="nexus-tb__btn"
+              style="padding:5px 10px; cursor:pointer; font-size:12px;"
+              onclick="window.NexusStorageManager && window.NexusStorageManager.limparCachesNexus()">
+        Limpar Apenas Caches Nexus
+      </button>
+      <button type="button"
+              class="nexus-tb__btn nexus-tb__btn--danger"
+              style="padding:5px 10px; cursor:pointer; font-size:12px;"
+              onclick="if(confirm('Remover todas as chaves locais (exceto sessão Supabase)?')) window.NexusStorageManager.limparTudoMenosSessao()">
+        Limpar Tudo (Preservar Login)
+      </button>
+    </div>
+  </div>
+
+  <div style="flex:1 1 auto; display:flex; flex-direction:column; min-height:0;">
+    <label style="font-size:11.5px; font-weight:600; color:var(--erp-text-muted); margin-bottom:6px;">Dump Consolidado de Todos os Valores (localStorage):</label>
+    <textarea data-bind="dump_json"
+              readonly
+              style="flex:1 1 auto; width:100%; min-height:140px; resize:none; padding:10px; font-family:Consolas, 'Courier New', monospace; font-size:12px; line-height:1.45; background:var(--erp-surface-alt); color:var(--erp-text); border:1px solid var(--erp-border); box-sizing:border-box;"></textarea>
+  </div>
+</div>

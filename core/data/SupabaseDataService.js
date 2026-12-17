@@ -34,21 +34,48 @@
     const entidadeId = schema.entidadeId || schema.id;
     const colsCatalog = window.DataCatalog?.obterColunas?.(entidadeId) || [];
 
+    const ehColunaVirtual = (c) => {
+      if (c.virtual || typeof c.calcular === 'function') return true;
+      if (c.somenteLeitura && c.relacao) return true;
+      if (c.relacao && c.tipo !== 'lookup' && !String(c.id || c.nome || '').endsWith('_id')) {
+        return true;
+      }
+      return false;
+    };
+
     const camposValidos = colsCatalog.length > 0
-      ? new Set(colsCatalog.filter((c) => !c.relacao && typeof c.calcular !== 'function').map((c) => c.id))
-      : new Set(schema.campos.filter((c) => !c.relacao && !c.virtual).map((c) => c.nome));
+      ? new Set(colsCatalog.filter((c) => !ehColunaVirtual(c)).map((c) => c.id))
+      : new Set(schema.campos.filter((c) => !ehColunaVirtual(c)).map((c) => c.nome));
 
     chavesExtrasPermitidas.forEach((k) => { if (k) camposValidos.add(k); });
+
+    const metaColsMap = new Map(
+      (colsCatalog.length > 0 ? colsCatalog : schema.campos).map((c) => [c.id || c.nome, c])
+    );
 
     Object.keys(dados).forEach((k) => {
       if (!camposValidos.has(k) && k !== schema.chaveEstrangeira) {
         delete dados[k];
-      } else if (dados[k] === '') {
+        return;
+      }
+
+      const metaCol = metaColsMap.get(k);
+      if (dados[k] === '' || dados[k] === undefined) {
         dados[k] = null;
       } else if (dados[k] === 'Sim') {
         dados[k] = true;
       } else if (dados[k] === 'Não') {
         dados[k] = false;
+      } else if (dados[k] !== null && (metaCol?.tipo === 'json' || metaCol?.lookupMultiplo)) {
+        let valJson = dados[k];
+        if (typeof valJson === 'string') {
+          try { valJson = JSON.parse(valJson); } catch (_) {}
+        }
+        dados[k] = Array.isArray(valJson) ? valJson : (valJson && typeof valJson === 'object' ? valJson : []);
+      } else if (dados[k] !== null && (metaCol?.tipo === 'number' || metaCol?.tipo === 'lookup')) {
+        const bruto = typeof dados[k] === 'object' ? (dados[k]?.id ?? null) : dados[k];
+        const num = Number(bruto);
+        dados[k] = (bruto !== null && bruto !== '' && Number.isFinite(num)) ? num : null;
       }
     });
 
@@ -59,6 +86,7 @@
     delete dados[schema.chavePrimaria];
     return dados;
   }
+
 
   async function executarSincroniaDeclarativa(sb, schema, registroSalvo) {
     const entidadeId = schema.entidadeId || schema.tabela;
@@ -172,6 +200,7 @@
     await executarSincroniaDeclarativa(sb, schema, registroSalvo);
     return registroSalvo;
   }
+
   function resolverFiltroContexto(schema, filtrosAtivos = {}, chavePai = null) {
     const entId = schema.entidadeId || schema.id;
     const entMeta = window.DataCatalog?.obterEntidade?.(entId);
@@ -223,7 +252,6 @@
       if (typeof valor === 'boolean' && valor === false) return;
 
       const metaCol = colsCatalog[campoId] || {};
-      // Ignora colunas puramente virtuais/calculadas ou relações 1:N que não existem como coluna direta na tabela
       if (metaCol.relacao || typeof metaCol.calcular === 'function' || metaCol.virtual) return;
 
       if (typeof valor === 'boolean') {
@@ -251,35 +279,56 @@
       }
 
       const limiteAttr = opcoes.limite ?? schema.limite;
-      const limite = limiteAttr !== undefined && limiteAttr !== '' ? Number(limiteAttr) : 500;
+      const semLimite = String(limiteAttr) === '0' || schema.modo === 'arvore';
+      const limite = semLimite ? 0 : (limiteAttr !== undefined && limiteAttr !== '' ? Number(limiteAttr) : 500);
       const pagina = Math.max(1, Number(opcoes.pagina) || 1);
 
-      const selectOpts = limite > 0 ? { count: 'exact' } : undefined;
-      let query = sb.from(schema.tabela).select(schema.selectJoin || '*', selectOpts);
+      const montarQueryBase = () => {
+        let q = sb.from(schema.tabela).select(schema.selectJoin || '*', { count: 'exact' });
+        if (schema.mestreId && chavePai) {
+          const colunaFiltro = schema.chaveEstrangeira || schema.chavePrimaria;
+          q = q.eq(colunaFiltro, chavePai);
+        }
+        Object.entries(contexto.filtros).forEach(([col, val]) => {
+          q = q.eq(col, val);
+        });
+        if (opcoes.filtrarNoServidor) {
+          q = aplicarFiltrosServidor(q, schema, opcoes.filtros);
+        }
+        return q.order(schema.chavePrimaria, { ascending: true });
+      };
 
-      if (schema.mestreId && chavePai) {
-        const colunaFiltro = schema.chaveEstrangeira || schema.chavePrimaria;
-        query = query.eq(colunaFiltro, chavePai);
+      if (limite === 0) {
+        const tamanhoLote = 1000;
+        let inicio = 0;
+        let todosRegistros = [];
+        let totalBanco = null;
+
+        while (true) {
+          const { data, count, error } = await montarQueryBase().range(inicio, inicio + tamanhoLote - 1);
+          if (error) {
+            atualizarStatusFooter(`Erro ao ler ${schema.tabela}`, true);
+            throw error;
+          }
+          if (typeof count === 'number') totalBanco = count;
+          const lote = data || [];
+          todosRegistros = todosRegistros.concat(lote);
+
+          if (lote.length < tamanhoLote || (totalBanco !== null && todosRegistros.length >= totalBanco)) {
+            break;
+          }
+          inicio += tamanhoLote;
+        }
+
+        todosRegistros._totalRegistros = totalBanco ?? todosRegistros.length;
+        todosRegistros._paginaAtual = 1;
+        todosRegistros._limitePagina = 0;
+
+        atualizarStatusFooter(`Supabase sincronizado (${todosRegistros.length} registros) • ${new Date().toLocaleTimeString('pt-BR')}`);
+        return todosRegistros;
       }
 
-
-      Object.entries(contexto.filtros).forEach(([col, val]) => {
-        query = query.eq(col, val);
-      });
-
-      if (opcoes.filtrarNoServidor) {
-        query = aplicarFiltrosServidor(query, schema, opcoes.filtros);
-      }
-
-      query = query.order(schema.chavePrimaria, { ascending: true });
-
-      if (limite > 0) {
-        const inicio = (pagina - 1) * limite;
-        const fim = inicio + limite - 1;
-        query = query.range(inicio, fim);
-      }
-
-      const { data, count, error } = await query;
+      const { data, count, error } = await montarQueryBase().range((pagina - 1) * limite, pagina * limite - 1);
 
       if (error) {
         atualizarStatusFooter(`Erro ao ler ${schema.tabela}`, true);
@@ -291,12 +340,13 @@
       lista._paginaAtual = pagina;
       lista._limitePagina = limite;
 
-      const infoPag = (limite > 0 && lista._totalRegistros > lista.length)
+      const infoPag = (lista._totalRegistros > lista.length)
         ? ` (${lista.length} de ${lista._totalRegistros})`
         : '';
       atualizarStatusFooter(`Supabase sincronizado${infoPag} • ${new Date().toLocaleTimeString('pt-BR')}`);
       return lista;
     },
+
 
     async buscarPorId(schema, id) {
       if (id === null || id === undefined || id === '') return null;
@@ -338,7 +388,16 @@
           : sb.from(schema.tabela).insert([dadosLimpos]).select();
 
         const { data, error } = await operacao;
-        if (error) throw error;
+        if (error) {
+          error._nexusContext = {
+            tela: schema.titulo || schema.id,
+            tabela: schema.tabela,
+            operacao: idAtual ? `UPDATE (${schema.chavePrimaria} = ${idAtual})` : 'INSERT',
+            payload: dadosLimpos
+          };
+          throw error;
+        }
+
 
         const registroSalvo = data?.[0] || null;
         await executarSincroniaDeclarativa(sb, schema, registroSalvo);
@@ -360,9 +419,16 @@
 
       const { error } = await sb.from(schema.tabela).delete().eq(schema.chavePrimaria, id);
       if (error) {
+        error._nexusContext = {
+          tela: schema.titulo || schema.id,
+          tabela: schema.tabela,
+          operacao: `DELETE (${schema.chavePrimaria} = ${id})`,
+          payload: registro
+        };
         atualizarStatusFooter(`Erro ao excluir: ${error.message}`, true);
         throw error;
       }
+
 
       const entidadeId = schema.entidadeId || schema.id;
       const regrasRelacionais = window.DataCatalog?.obterEntidade(entidadeId)?.salvamentosRelacionais || [];

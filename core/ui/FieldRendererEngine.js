@@ -156,7 +156,6 @@
       }).join('');
 
       posicionarDropdown();
-
       dropdown.querySelectorAll('.nexus-lookup-option').forEach((btn) => {
         btn.addEventListener('mouseenter', () => { btn.style.background = 'var(--erp-primary-soft,#eff6ff)'; });
         btn.addEventListener('mouseleave', () => { btn.style.background = 'transparent'; });
@@ -209,14 +208,17 @@
     input.addEventListener('blur', () => setTimeout(fecharDropdown, 150));
     window.addEventListener('resize', fecharDropdown);
   }
+
   const FieldRendererEngine = {
     renderers: {
       boolean(col, val, opts) {
-        const ro = (opts.somenteLeitura || col.somenteLeitura) ? 'disabled' : '';
+        const ehLeitura = Boolean(opts.somenteLeitura || col.somenteLeitura);
+        const ro = ehLeitura ? 'disabled data-somente-leitura="true"' : '';
+        const corTexto = ehLeitura ? 'color:#f87171 !important;' : '';
         const checked = val === true || ['true', 'sim', '1'].includes(String(val).toLowerCase()) ? 'checked' : '';
         return `
           <div class="nexus-field nexus-field--checkbox">
-            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;${corTexto}">
               <input type="checkbox" name="${_esc(col.id)}" data-campo="${_esc(col.id)}" data-bool="1" ${checked} ${ro} />
               <span>${_esc(col.label)}</span>
             </label>
@@ -224,7 +226,9 @@
       },
 
       select(col, val, opts) {
-        const ro = (opts.somenteLeitura || col.somenteLeitura) ? 'disabled' : '';
+        const ehLeitura = Boolean(opts.somenteLeitura || col.somenteLeitura);
+        const ro = ehLeitura ? 'disabled data-somente-leitura="true"' : '';
+        const estiloRo = ehLeitura ? 'style="color:#f87171 !important;"' : '';
         const req = col.obrigatorio ? 'required' : '';
         const opcoes = (col.opcoes || []).map((op) => {
           const v = typeof op === 'object' ? op.valor : op;
@@ -236,7 +240,7 @@
         return `
           <div class="nexus-field">
             <label>${_esc(col.label)}${col.obrigatorio ? ' <span style="color:#ef4444">*</span>' : ''}</label>
-            <select name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input" ${ro} ${req}>
+            <select name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input ${ehLeitura ? 'nexus-field--readonly' : ''}" ${estiloRo} ${ro} ${req}>
               <option value="">Selecione...</option>
               ${opcoes}
             </select>
@@ -245,24 +249,27 @@
 
       textarea(col, val, opts) {
         const ehLeitura = Boolean(opts.somenteLeitura || col.somenteLeitura);
-        const ro = ehLeitura ? 'readonly' : '';
+        const ro = ehLeitura ? 'readonly data-somente-leitura="true"' : '';
+        const corRo = ehLeitura ? 'color:#f87171 !important;' : '';
         const req = (!ehLeitura && col.obrigatorio) ? 'required' : '';
         const rows = col.rows || (opts.contexto === 'formulario' ? 5 : 3);
         const placeholder = ehLeitura ? '' : _esc(col.label);
         return `
           <div class="nexus-field" style="grid-column: 1 / -1;">
             <label>${_esc(col.label)}${(!ehLeitura && col.obrigatorio) ? ' <span style="color:#ef4444">*</span>' : ''}</label>
-            <textarea name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input" rows="${rows}" style="width:100%;resize:vertical;" placeholder="${placeholder}" ${ro} ${req}>${_esc(val)}</textarea>
+            <textarea name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input ${ehLeitura ? 'nexus-field--readonly' : ''}" rows="${rows}" style="width:100%;resize:vertical;${corRo}" placeholder="${placeholder}" ${ro} ${req}>${_esc(val)}</textarea>
           </div>`;
       },
 
       json(col, val, opts) {
-        const ro = (opts.somenteLeitura || col.somenteLeitura) ? 'readonly' : '';
+        const ehLeitura = Boolean(opts.somenteLeitura || col.somenteLeitura);
+        const ro = ehLeitura ? 'readonly data-somente-leitura="true"' : '';
+        const corRo = ehLeitura ? 'color:#f87171 !important;' : '';
         const jsonStr = (val && typeof val === 'object') ? JSON.stringify(val, null, 2) : String(val ?? '');
         return `
           <div class="nexus-field" style="grid-column: 1 / -1;">
             <label>${_esc(col.label)}</label>
-            <textarea name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input" rows="7" style="font-family:monospace;font-size:12px;width:100%;" ${ro}>${_esc(jsonStr)}</textarea>
+            <textarea name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input ${ehLeitura ? 'nexus-field--readonly' : ''}" rows="7" style="font-family:monospace;font-size:12px;width:100%;${corRo}" ${ro}>${_esc(jsonStr)}</textarea>
           </div>`;
       },
 
@@ -290,7 +297,8 @@
           textoInicial = reg[col.lookupEntidade]?.[campoExibicao] || (typeof val === 'object' ? (val?.[campoExibicao] || '') : String(val ?? ''));
         }
 
-        const ro = somenteLeitura ? 'readonly disabled' : '';
+        const ro = somenteLeitura ? 'readonly disabled data-somente-leitura="true"' : '';
+        const estiloRo = somenteLeitura ? 'style="color:#f87171 !important;"' : '';
         const placeholder = col.lookupMultiplo && Array.isArray(lista) && lista.length > 0
           ? `${lista.map((it) => (typeof it === 'object' ? (it[campoExibicao] || it.nome || it.id) : it)).join(', ')} (+ Enter)`
           : 'Digite e pressione Enter...';
@@ -298,7 +306,7 @@
         const inputHtml = `
           <div class="nexus-lookup-single" data-lookup-wrapper="${_esc(col.id)}" style="width:100%;">
             <input type="hidden" name="${_esc(col.id)}" data-campo="${_esc(col.id)}" data-lookup-json="${col.lookupMultiplo ? '1' : '0'}" value="${_esc(valorHidden)}" />
-            <input type="text" class="nexus-input nexus-lookup-input-unico" value="${_esc(textoInicial)}" placeholder="${_esc(placeholder)}" autocomplete="off" ${ro} />
+            <input type="text" class="nexus-input nexus-lookup-input-unico ${somenteLeitura ? 'nexus-field--readonly' : ''}" value="${_esc(textoInicial)}" placeholder="${_esc(placeholder)}" autocomplete="off" ${estiloRo} ${ro} />
           </div>`;
 
         if (ehInline) {
@@ -311,9 +319,10 @@
             ${inputHtml}
           </div>`;
       },
-
       default(col, val, opts) {
-        const ro = (opts.somenteLeitura || col.somenteLeitura) ? 'readonly' : '';
+        const ehLeitura = Boolean(opts.somenteLeitura || col.somenteLeitura);
+        const ro = ehLeitura ? 'readonly data-somente-leitura="true"' : '';
+        const estiloRo = ehLeitura ? 'style="color:#f87171 !important;"' : '';
         const req = col.obrigatorio ? 'required' : '';
         const tiposHtml = ['date', 'time', 'email', 'number', 'tel', 'password'];
         const tipo = tiposHtml.includes(col.tipo) ? col.tipo : 'text';
@@ -323,7 +332,7 @@
         return `
           <div class="nexus-field" style="${spanFull}">
             <label>${_esc(col.label)}${col.obrigatorio ? ' <span style="color:#ef4444">*</span>' : ''}</label>
-            <input type="${tipo}" name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input" value="${_esc(valFmt)}" placeholder="${_esc(col.label)}" ${ro} ${req} />
+            <input type="${tipo}" name="${_esc(col.id)}" data-campo="${_esc(col.id)}" class="nexus-input ${ehLeitura ? 'nexus-field--readonly' : ''}" value="${_esc(valFmt)}" placeholder="${_esc(col.label)}" ${estiloRo} ${ro} ${req} />
           </div>`;
       }
     },
@@ -380,9 +389,6 @@
       });
     },
 
-
-    
-
     coletarPayload(container, base = {}) {
       const payload = { ...base };
       if (!container) return payload;
@@ -400,12 +406,7 @@
       });
       return payload;
     }
-
-
-    
-
   };
-
   function _vincularBuscaCep(container, inputCep) {
     if (!container || !inputCep || inputCep.dataset.cepBound === '1') return;
     inputCep.dataset.cepBound = '1';
@@ -625,10 +626,5 @@
     window.addEventListener('resize', fecharDropdown);
   }
 
-
-
-
   window.FieldRendererEngine = FieldRendererEngine;
 })(window);
-
-

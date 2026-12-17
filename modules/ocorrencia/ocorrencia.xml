@@ -5,15 +5,11 @@
       <SelectJoin>*,alunos(id,matricula,nome,enturmacao(*))</SelectJoin>
       <Colunas>
         <Coluna id="aluno_id" label="Aluno Principal" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" lookupColunas="matricula,nome,serie,turma" fixa="true" visivel="false" valorPadrao="$instancia.alunos.id" />
-        <Coluna id="aluno_nome" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" label="Aluno Principal" relacao="alunos" campoDestino="nome" skeleton="text" visivel="true" filtravel="true" filtroTipo="text" largura="220px" />
+<Coluna id="aluno_nome" label="Nome do Aluno" tipo="string" relacao="alunos.nome" somenteLeitura="true" />
+<Coluna id="aluno_turma" label="Série / Turma" tipo="string" somenteLeitura="true">
+  <Calcular>$registro.alunos?.turma || '-'</Calcular>
+</Coluna>
 
-        <Coluna id="aluno_turma" label="Série / Turma" tipo="string" visivel="true" somenteLeitura="true" largura="130px">
-          <Calcular><![CDATA[
-            ($registro.alunos && Array.isArray($registro.alunos.enturmacao) && $registro.alunos.enturmacao.length > 0)
-              ? ($registro.alunos.enturmacao[0].serie + ' - ' + $registro.alunos.enturmacao[0].turma)
-              : '-'
-          ]]></Calcular>
-        </Coluna>
         <Coluna id="alunos_envolvidos" label="Alunos Envolvidos" tipo="lookup" lookupEntidade="alunos" lookupCampoExibicao="nome" lookupColunas="matricula,nome,serie,turma" lookupMultiplo="true" lookupMaxVisivel="1" visivel="true" />
         <Coluna id="data_ocorrencia" label="Data" tipo="date" fixa="true" skeleton="short" visivel="true" filtravel="true" valorPadrao="$hoje" largura="110px" />
         <Coluna id="hora_ocorrencia" label="Hora" tipo="time" fixa="true" skeleton="short" visivel="true" largura="90px" />
@@ -27,7 +23,7 @@
     </Entidade>
   </Entidades>
 
-  <Tela id="ocorrencias" entidade="ocorrencias" titulo="Registro de Ocorrências" carregamento="imediato" comportamento="modal" filtros="true" filtrosAberto="false" modo="lista">
+  <Tela id="ocorrencias" entidade="ocorrencias" titulo="Registro de Ocorrências" carregamento="imediato" comportamento="inline" filtros="true" filtrosAberto="false" modo="lista">
     <ContextMenu alvo="linha" tituloCampo="tipo">
       <Acao id="editar" label="Editar Ocorrência" atalho="Duplo Clique" />
       <Acao id="duplicar" label="Duplicar Registro" />

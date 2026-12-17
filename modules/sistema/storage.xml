@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Catalogo>
+  <Entidades>
+    <Entidade id="sistema_storage" tabela="local_storage" origem="localStorage" chavePrimaria="chave" titulo="Armazenamento Local">
+      <Coluna id="chave" label="Chave (Key)" tipo="text" obrigatorio="true" somenteLeitura="true" largura="260" />
+      <Coluna id="categoria" label="Categoria" tipo="text" somenteLeitura="true" largura="130" />
+      <Coluna id="tipo_dado" label="Tipo" tipo="text" somenteLeitura="true" largura="95" />
+      <Coluna id="tamanho_formatado" label="Tamanho" tipo="text" somenteLeitura="true" largura="95" />
+      <Coluna id="resumo_valor" label="Prévia do Valor" tipo="text" somenteLeitura="true" largura="360" />
+      <Coluna id="valor_formatado" label="Conteúdo Completo" tipo="textarea" />
+    </Entidade>
+  </Entidades>
+
+  <Telas>
+    <!-- Master: Lista das chaves do localStorage -->
+    <Tela id="sistema_storage"
+          entidade="sistema_storage"
+          titulo="Storage do Navegador"
+          modo="lista"
+          filtros="true"
+          filtrosAberto="false"
+          acoes="excluir,atualizar">
+      <Botao id="btn_limpar_cache_nexus"
+             label="Limpar Caches Nexus"
+             icone="trash"
+             variante="danger"
+             acao="custom:limparCachesNexus" />
+    </Tela>
+
+    <!-- Slave 1: Aba com valores em formato Template / Card -->
+    <Tela id="sistema_storage_valores"
+          entidade="sistema_storage"
+          mestre="sistema_storage"
+          acoplamento="tabs"
+          titulo="Valores e Conteúdo"
+          modo="template"
+          template="templates/storage-valor.html"
+          toolbar="false" />
+
+    <!-- Slave 2: Aba de diagnóstico / resumo geral do storage -->
+    <Tela id="sistema_storage_visao_geral"
+          entidade="sistema_storage"
+          mestre="sistema_storage"
+          acoplamento="tabs"
+          titulo="Todas as Chaves e Valores"
+          modo="template"
+          template="templates/storage-todos.html"
+          toolbar="false" />
+  </Telas>
+</Catalogo>

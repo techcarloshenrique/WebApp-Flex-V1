@@ -179,6 +179,7 @@
   background: var(--erp-surface);
   pointer-events: none;
 }
+
 /* 3. TOOLBAR UNIFICADA AO CARTÃO E SEM CORTE DE BADGE/FILTRO */
 :root[data-ui-theme="moderno"] .nexus-pane-header {
   flex-shrink: 0;
@@ -395,6 +396,7 @@
   height: 38px !important;
   border-radius: 8px !important;
 }
+
 /* Adaptação Dark Mode da Toolbar */
 :root[data-ui-theme="moderno"][data-color-scheme="dark"] .nexus-tb__search {
   background: #0f172a !important;
@@ -552,8 +554,40 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
   border-top: none !important;
+  border-right: 1px solid var(--erp-border);
   border-bottom: 1px solid var(--erp-border) !important;
   white-space: nowrap;
+  overflow: visible;
+  cursor: pointer;
+}
+
+:root[data-ui-theme="moderno"] .nexus-table thead th:last-child {
+  border-right: none;
+}
+
+:root[data-ui-theme="moderno"] .nexus-th-label {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 4px;
+}
+
+:root[data-ui-theme="moderno"] .nexus-col-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 10;
+  user-select: none;
+  touch-action: none;
+}
+
+:root[data-ui-theme="moderno"] .nexus-col-resizer:hover,
+:root[data-ui-theme="moderno"] .nexus-col-resizer.is-resizing {
+  background-color: var(--erp-primary);
 }
 
 :root[data-ui-theme="moderno"] .nexus-table tbody td {
@@ -683,6 +717,7 @@
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
 }
+
 /* Remove destaque vermelho dos chips de lookup na grade */
 :root[data-ui-theme="moderno"] .nexus-table .nexus-lookup-chip {
   background: var(--erp-surface-alt) !important;
@@ -693,6 +728,7 @@
   font-size: 0.78rem !important;
   font-weight: 500 !important;
 }
+
 /* Skeleton shimmer para atualização cirúrgica de linha única */
 @keyframes nexus-row-shimmer {
   0% { background-position: -200% 0; }
@@ -735,6 +771,7 @@
   height: 10px;
   border-radius: 2px;
 }
+
 :root[data-ui-theme="moderno"] .nexus-master-pane {
   gap: 0;
 }
@@ -756,6 +793,7 @@
   border-color: #374151;
   color: #f3f4f6;
 }
+
 :root[data-ui-theme="moderno"] .nexus-master-pane.is-focused-pane {
   border-color: var(--erp-primary, #2563eb);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
@@ -764,5 +802,3 @@
 :root[data-ui-theme="moderno"] .nexus-master-pane.is-focused-pane > .nexus-self-tab-bar {
   background: rgba(37, 99, 235, 0.05);
 }
-
-

@@ -1775,3 +1775,44 @@ body.layout-topbar .nexus-nav-bottom {
   outline: none;
   box-shadow: none;
 }
+/* Texto em vermelho para todas as colunas de ID */
+.nexus-table td.nexus-cell-id,
+.nexus-table th[data-sort-col="id"] .nexus-th-label {
+  color: #dc2626 !important;
+  font-weight: 600;
+}
+
+[data-color-scheme="dark"] .nexus-table td.nexus-cell-id,
+[data-color-scheme="dark"] .nexus-table th[data-sort-col="id"] .nexus-th-label {
+  color: #f87171 !important;
+}
+/* Destaque visual (#f87171) para campos e células somenteLeitura="true" */
+.nexus-readonly,
+.nexus-field--readonly,
+.nexus-cell--readonly,
+[data-somente-leitura="true"],
+input[readonly],
+select[disabled],
+textarea[readonly] {
+  color: #f87171 !important;
+}
+
+/* Garante que badges ou textos internos na célula também herdem a cor */
+.nexus-cell--readonly *,
+[data-somente-leitura="true"] * {
+  color: #f87171 !important;
+}
+/* Neutraliza qualquer borda/sombra lateral residual no painel em foco */
+.nexus-master-pane.is-focused-pane,
+.nexus-nested-tabs.is-focused-pane,
+.nexus-master-pane.is-focused-pane > .nexus-self-tab-bar,
+.nexus-nested-tabs.is-focused-pane > .nexus-slaves-tabs {
+  border-left: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Mantém a borda externa padrão do Tema Clássico intacta */
+:root[data-ui-theme="classico"] .nexus-master-pane.is-focused-pane > .nexus-pane-header {
+  border-left: 1px solid var(--erp-border) !important;
+}

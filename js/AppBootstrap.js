@@ -2,6 +2,7 @@
   'use strict';
 
   const KEY_COLLAPSED = 'nexus_erp_sidebar_collapsed';
+  const KEY_MENU_LAYOUT = 'nexus_menu_layout_v1';
   const btnCollapse = document.getElementById('btn-collapse-sidebar');
 
   const svgWrap = (paths) =>
@@ -19,6 +20,43 @@
     activity: svgWrap('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
     default: svgWrap('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>')
   };
+
+  let _ultimoMenuCarregado = null;
+
+  function obterLayoutMenuPreferido(layoutFallback = 'sidebar') {
+    const salvo = localStorage.getItem(KEY_MENU_LAYOUT);
+    if (salvo === 'topbar' || salvo === 'sidebar') return salvo;
+    return (layoutFallback === 'topbar' || layoutFallback === 'horizontal') ? 'topbar' : 'sidebar';
+  }
+
+  function atualizarBotaoLayoutFooter(layout) {
+    const btn = document.getElementById('nexus-btn-toggle-menu-layout');
+    if (btn) {
+      btn.textContent = layout === 'topbar' ? 'Menu: Topo' : 'Menu: Lateral';
+      btn.title = 'Alternar orientação do menu (Lateral / Topo)';
+    }
+  }
+
+  function instalarBotaoLayoutNoFooter() {
+    const footerRight = document.querySelector('.nexus-footer-right');
+    if (!footerRight || document.getElementById('nexus-btn-toggle-menu-layout')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'nexus-btn-toggle-menu-layout';
+    btn.className = 'nexus-footer-theme-btn';
+    btn.addEventListener('click', () => {
+      window.NexusMenuLayout?.alternar();
+    });
+
+    const sep = document.createElement('span');
+    sep.className = 'nexus-footer-sep';
+    sep.textContent = '|';
+
+    footerRight.insertBefore(sep, footerRight.firstChild);
+    footerRight.insertBefore(btn, footerRight.firstChild);
+    atualizarBotaoLayoutFooter(obterLayoutMenuPreferido('sidebar'));
+  }
 
   async function carregarESincronizarConfiguracoes() {
     if (!window.SupabaseDataService || !window.DataCatalog?.sincronizarDominios) return;
@@ -57,29 +95,159 @@
     });
   }
 
-  function renderizarItensMenu(lista) {
-    return lista.map((entry) => {
-      if (entry.tipo === 'separador') return '<div class="nexus-nav-sep"></div>';
+  function renderizarItensMenu(lista, layout = 'sidebar') {
+    return (lista || []).map((entry) => {
+      if (entry.tipo === 'separador') {
+        return layout === 'topbar'
+          ? '<div class="nexus-nav-sep nexus-nav-sep--horizontal" role="separator"></div>'
+          : '<div class="nexus-nav-sep"></div>';
+      }
+
       const icone = obterIconeSVG(entry.icone);
-      const temFilhos = entry.subitens && entry.subitens.length > 0;
-      const hrefAttr = temFilhos ? 'href="javascript:void(0)"' : `href="${entry.rota}"`;
+      const subitens = Array.isArray(entry.subitens) ? entry.subitens : [];
+      const ehGrupo = entry.nivel_arvore === 'grupo' || subitens.length > 0;
+      const temFilhos = subitens.length > 0;
+      const hrefAttr = (ehGrupo || !entry.rota) ? 'href="javascript:void(0)"' : `href="${entry.rota}"`;
 
       return `
-        <div class="nexus-nav-item-wrap ${temFilhos ? 'has-children' : ''}">
-          <a ${hrefAttr} class="nexus-nav-link" data-rota="${entry.rota}" title="${entry.titulo}">
+        <div class="nexus-nav-item-wrap ${temFilhos ? 'has-children' : ''} ${ehGrupo ? 'is-group' : ''}">
+          <a ${hrefAttr} class="nexus-nav-link" data-rota="${entry.rota || ''}" title="${entry.titulo || ''}">
             <span class="nexus-nav-link__left">
               <span class="nexus-nav-icon">${icone}</span>
-              <span class="nexus-nav-text">${entry.titulo}</span>
+              <span class="nexus-nav-text">${entry.titulo || ''}</span>
             </span>
             ${entry.badge ? `<span class="nexus-nav-badge">${entry.badge}</span>` : ''}
             ${temFilhos ? '<span class="nexus-nav-arrow">▸</span>' : ''}
           </a>
-          ${temFilhos ? `<div class="nexus-submenu">${renderizarItensMenu(entry.subitens)}</div>` : ''}
+          ${temFilhos ? `<div class="nexus-submenu">${renderizarItensMenu(subitens, layout)}</div>` : ''}
         </div>
       `;
     }).join('');
   }
+  function desenharMenuNaInterface(menu) {
+    if (!menu || !Array.isArray(menu.modulos)) return;
+
+    const layout = obterLayoutMenuPreferido(menu.layout);
+    menu.layout = layout;
+    _ultimoMenuCarregado = menu;
+
+    if (window.ScreenBuilderEngine?.menuConfig) {
+      window.ScreenBuilderEngine.menuConfig.layout = layout;
+    }
+
+    document.body.classList.remove('layout-sidebar', 'layout-topbar');
+    document.body.classList.add(`layout-${layout}`);
+    if (layout === 'topbar') document.body.classList.remove('sidebar-collapsed');
+
+    atualizarBotaoLayoutFooter(layout);
+
+    const navTop = document.getElementById('menu-dinamico');
+    const navBottom = document.getElementById('menu-dinamico-bottom');
+
+    const renderModulos = (lista, classeExtra = '') => lista.map((mod) => `
+      <div class="nexus-mod-group ${classeExtra}">
+        ${mod.titulo && layout === 'sidebar' ? `<div class="nexus-mod-title">${mod.titulo}</div>` : ''}
+        <div class="nexus-mod-items">${renderizarItensMenu(mod.itens, layout)}</div>
+      </div>
+    `).join('');
+
+    const modulosTop = menu.modulos.filter((m) => m.posicao !== 'bottom');
+    const modulosBottom = menu.modulos.filter((m) => m.posicao === 'bottom');
+
+    if (navTop) {
+      if (layout === 'topbar' && modulosBottom.length > 0) {
+        const htmlTop = renderModulos(modulosTop);
+        const htmlBottom = renderModulos(modulosBottom, 'nexus-mod-group--bottom');
+        navTop.innerHTML = `${htmlTop}${htmlBottom}`;
+      } else {
+        navTop.innerHTML = renderModulos(modulosTop);
+      }
+
+
+      const existingSearch = document.getElementById('nexus-sidebar-search-wrap');
+      if (layout === 'topbar' && existingSearch) {
+        existingSearch.remove();
+      } else if (layout === 'sidebar' && !existingSearch) {
+        const searchWrap = document.createElement('div');
+        searchWrap.id = 'nexus-sidebar-search-wrap';
+        searchWrap.className = 'nexus-sidebar-search';
+        searchWrap.innerHTML = `
+          <div class="nexus-sidebar-search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" class="nexus-sidebar-search-input" placeholder="Pesquisar menu..." aria-label="Pesquisar menu">
+          </div>
+        `;
+        navTop.parentNode.insertBefore(searchWrap, navTop);
+
+        const searchInput = searchWrap.querySelector('input');
+        searchInput.addEventListener('click', () => {
+          if (document.body.classList.contains('sidebar-collapsed')) {
+            aplicarEstadoRecolhido(false);
+            searchInput.focus();
+          }
+        });
+
+        searchInput.addEventListener('input', () => {
+          const termo = searchInput.value.trim().toLowerCase();
+          navTop.querySelectorAll('.nexus-nav-item-wrap').forEach((wrap) => {
+            const texto = wrap.textContent.toLowerCase();
+            const bate = !termo || texto.includes(termo);
+            wrap.style.display = bate ? '' : 'none';
+            if (termo && bate && wrap.classList.contains('has-children')) {
+              wrap.classList.add('is-open');
+            }
+          });
+        });
+      }
+    }
+
+    if (navBottom) {
+      navBottom.innerHTML = layout === 'sidebar' ? renderModulos(modulosBottom) : '';
+    }
+
+    document.querySelectorAll('.has-children > .nexus-nav-link').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (layout === 'sidebar') {
+          e.preventDefault();
+          link.parentElement.classList.toggle('is-open');
+        }
+      });
+    });
+
+    const hashAtual = window.location.hash || `#${menu.telaPadrao || ''}`;
+    document.querySelectorAll('.nexus-nav-link').forEach((link) => {
+      const ativo = link.getAttribute('data-rota') === hashAtual;
+      link.classList.toggle('is-active', ativo);
+      if (ativo) link.closest('.has-children')?.classList.add('is-open');
+    });
+  }
+
+  window.NexusMenuLayout = {
+    atual() {
+      return document.body.classList.contains('layout-topbar') ? 'topbar' : 'sidebar';
+    },
+    aplicar(modo) {
+      const final = (modo === 'topbar' || modo === 'horizontal') ? 'topbar' : 'sidebar';
+      localStorage.setItem(KEY_MENU_LAYOUT, final);
+      const alvoMenu = _ultimoMenuCarregado || window.ScreenBuilderEngine?.menuConfig;
+      if (alvoMenu) {
+        alvoMenu.layout = final;
+        desenharMenuNaInterface(alvoMenu);
+      } else {
+        document.body.classList.remove('layout-sidebar', 'layout-topbar');
+        document.body.classList.add(`layout-${final}`);
+        atualizarBotaoLayoutFooter(final);
+      }
+      return final;
+    },
+    alternar() {
+      return this.aplicar(this.atual() === 'topbar' ? 'sidebar' : 'topbar');
+    }
+  };
   document.addEventListener('DOMContentLoaded', async () => {
+    instalarBotaoLayoutNoFooter();
     aplicarEstadoRecolhido(localStorage.getItem(KEY_COLLAPSED) === '1');
 
     if (window.NexusBoot) NexusBoot.avancar(0, 'Carregando definições de interface...');
@@ -92,85 +260,51 @@
 
     let primeiraCargaConcluida = false;
 
+    const atualizarSidebarReativamente = (novoMenu) => {
+      if (!novoMenu || !Array.isArray(novoMenu.modulos)) return;
+
+      const gruposAbertos = new Set(
+        Array.from(document.querySelectorAll('.nexus-nav-item-wrap.is-open > .nexus-nav-link'))
+          .map((a) => a.getAttribute('title') || a.textContent.trim())
+          .filter(Boolean)
+      );
+
+      novoMenu.layout = obterLayoutMenuPreferido(novoMenu.layout);
+      window.ScreenBuilderEngine?.registrarMenu?.(novoMenu);
+      desenharMenuNaInterface(novoMenu);
+
+      if (gruposAbertos.size > 0) {
+        document.querySelectorAll('.nexus-nav-item-wrap.has-children').forEach((wrap) => {
+          const link = wrap.querySelector(':scope > .nexus-nav-link');
+          const chave = link?.getAttribute('title') || link?.textContent.trim();
+          if (chave && gruposAbertos.has(chave)) {
+            wrap.classList.add('is-open');
+          }
+        });
+      }
+    };
+
+    const menuInicial = window.MenuService
+      ? await window.MenuService.carregarMenu({
+          menuUrl: 'Menu.xml',
+          onAtualizado: atualizarSidebarReativamente
+        })
+      : null;
+
+    document.addEventListener('nexus:menu-updated', (e) => {
+      atualizarSidebarReativamente(e.detail?.menu || e.detail);
+    });
+
     await ScreenBuilderEngine.iniciarAplicacao({
       menuUrl: 'Menu.xml',
+      menuDados: menuInicial,
       catalogoUrl: 'Catalogo.xml',
       container: '#app-screen-container',
 
       onMenuCarregado: async (menu) => {
         await carregarESincronizarConfiguracoes();
-        document.body.classList.remove('layout-sidebar', 'layout-topbar');
-        document.body.classList.add(`layout-${menu.layout}`);
-        if (menu.layout === 'topbar') document.body.classList.remove('sidebar-collapsed');
-
-
-
-        const navTop = document.getElementById('menu-dinamico');
-        const navBottom = document.getElementById('menu-dinamico-bottom');
-
-        const renderModulos = (lista) => lista.map((mod) => `
-          <div class="nexus-mod-group">
-            ${mod.titulo ? `<div class="nexus-mod-title">${mod.titulo}</div>` : ''}
-            <div class="nexus-mod-items">${renderizarItensMenu(mod.itens)}</div>
-          </div>
-        `).join('');
-
-        if (navTop) {
-          navTop.innerHTML = renderModulos(menu.modulos.filter((m) => m.posicao !== 'bottom'));
-
-          if (menu.layout === 'sidebar') {
-            let searchWrap = document.getElementById('nexus-sidebar-search-wrap');
-            if (!searchWrap) {
-              searchWrap = document.createElement('div');
-              searchWrap.id = 'nexus-sidebar-search-wrap';
-              searchWrap.className = 'nexus-sidebar-search';
-              searchWrap.innerHTML = `
-                <div class="nexus-sidebar-search-box">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-                  </svg>
-                  <input type="text" class="nexus-sidebar-search-input" placeholder="Pesquisar menu..." aria-label="Pesquisar menu">
-                </div>
-              `;
-              navTop.parentNode.insertBefore(searchWrap, navTop);
-
-              const searchInput = searchWrap.querySelector('input');
-              searchInput.addEventListener('click', () => {
-                if (document.body.classList.contains('sidebar-collapsed')) {
-                  aplicarEstadoRecolhido(false);
-                  searchInput.focus();
-                }
-              });
-
-              searchInput.addEventListener('input', () => {
-                const termo = searchInput.value.trim().toLowerCase();
-                navTop.querySelectorAll('.nexus-nav-item-wrap').forEach((wrap) => {
-                  const texto = wrap.textContent.toLowerCase();
-                  const bate = !termo || texto.includes(termo);
-                  wrap.style.display = bate ? '' : 'none';
-                  if (termo && bate && wrap.classList.contains('has-children')) {
-                    wrap.classList.add('is-open');
-                  }
-                });
-              });
-            }
-          }
-        }
-
-        if (navBottom) {
-          navBottom.innerHTML = renderModulos(menu.modulos.filter((m) => m.posicao === 'bottom'));
-        }
-
-        document.querySelectorAll('.has-children > .nexus-nav-link').forEach((link) => {
-          link.addEventListener('click', (e) => {
-            if (menu.layout === 'sidebar') {
-              e.preventDefault();
-              link.parentElement.classList.toggle('is-open');
-            }
-          });
-        });
+        desenharMenuNaInterface(menu);
       },
-
 
       onAntesDeMontar: (itemMenu) => {
         document.getElementById('tela-titulo').textContent = itemMenu.titulo;
@@ -191,6 +325,9 @@
         if (window.NexusPaneLoading && slotToolbar) {
           const idTela = instancia?.schema?.id || instancia?.id;
           NexusPaneLoading.registrar(idTela, slotToolbar);
+        }
+        if (instancia?.schema?.modo === 'arvore' && window.TreeMenuRenderer) {
+          window.TreeMenuRenderer.renderizar(instancia);
         }
         if (!primeiraCargaConcluida && window.NexusBoot) {
           primeiraCargaConcluida = true;
@@ -232,19 +369,26 @@
         }
       },
 
-
       onSalvar: async (schema, payload, chavePai) => {
         try {
-          if ((schema.entidadeId || schema.id) === 'ocorrencias' && !payload.registrado_por) {
-            const usuarioAtual = window.AuthManager?.obterUsuarioAtual?.() || window.NexusSession?.usuario;
-            payload.registrado_por = usuarioAtual?.nome || usuarioAtual?.login || 'Sistema';
+          if ((schema.entidadeId || schema.id) === 'sistema_menus' && window.MenuService?.revalidarAgora) {
+            const novoMenu = await window.MenuService.revalidarAgora(true);
+            if (novoMenu) atualizarSidebarReativamente(novoMenu);
           }
 
           const instAtual = ScreenBuilderEngine.instancias[schema.id];
-          const regAtivo = payload?.[schema.chavePrimaria] ? instAtual?.state?.registroAtivo : null;
+          const pk = schema.chavePrimaria || 'id';
+          const idPayload = payload?.[pk];
+          const regAtivo = idPayload
+            ? (instAtual?.state?.registrosOriginais?.find((r) => String(r[pk]) === String(idPayload)) || instAtual?.state?.registroAtivo)
+            : null;
 
           const res = await SupabaseDataService.salvar(schema, payload, chavePai, regAtivo);
           window.FeedbackManager?.sucesso('Registro Salvo', `Os dados em ${schema.titulo} foram gravados com sucesso.`);
+
+          if ((schema.entidadeId || schema.id) === 'sistema_menus' && window.MenuService?.revalidarAgora) {
+            await window.MenuService.revalidarAgora(true);
+          }
 
           const alvos = window.DataCatalog?.obterAlvosRefresh?.(schema.entidadeId || schema.id) || [];
           alvos.forEach((recurso) => {
@@ -255,12 +399,14 @@
 
           return res;
         } catch (err) {
-          window.FeedbackManager?.erro('Falha ao Salvar', err.message || 'Não foi possível gravar o registro.');
+          window.FeedbackManager?.erro(`Falha ao Salvar em ${schema.titulo}`, err, {
+            tela: schema.titulo,
+            tabela: schema.tabela,
+            payload
+          });
           throw err;
         }
       },
-
-
 
       onExcluir: async (schema, registro) => {
         if (!registro) return false;
@@ -271,14 +417,13 @@
 
         const ok = await window.FeedbackManager.confirmar({
           titulo: `Excluir em ${schema.titulo}`,
-          mensagem: 'Tem certeza que deseja excluir este registro? Esta ação não poderá ser desfeita.',
+          mensagem: 'Tem certeza que deseja excluir este registro? Esta ação não poderá desfeita.',
           textoConfirmar: 'Sim, Excluir'
         });
 
         if (!ok) return false;
 
         const entOrigem = schema.entidadeId || schema.id;
-        // 1º evento visual: aciona o skeleton na linha mestre antes de excluir no banco
         document.dispatchEvent(new CustomEvent('nexus:grid-row-updating', {
           detail: { origem: entOrigem }
         }));
@@ -287,10 +432,14 @@
           await SupabaseDataService.excluir(schema, registro);
           window.FeedbackManager.sucesso('Registro Excluído', 'O item foi removido com sucesso.');
 
+          if (entOrigem === 'sistema_menus' && window.MenuService?.revalidarAgora) {
+            const novoMenu = await window.MenuService.revalidarAgora(true);
+            if (novoMenu) atualizarSidebarReativamente(novoMenu);
+          }
+
           const instAtual = ScreenBuilderEngine.instancias[schema.id];
           await instAtual?.carregarDados(instAtual.state.chavePai, false, true);
 
-          // Dispara refresh apenas se houver alvos declarados em aoSalvar no XML (ex: enturmacao -> alunos)
           const alvos = window.DataCatalog?.obterAlvosRefresh?.(schema.entidadeId || schema.id) || [];
           alvos.forEach((recurso) => {
             document.dispatchEvent(new CustomEvent('nexus:grid-refresh', {
@@ -300,11 +449,14 @@
 
           return true;
         } catch (err) {
-          window.FeedbackManager.erro('Falha ao Excluir', err.message || 'Não foi possível excluir o registro.');
+          window.FeedbackManager?.erro(`Falha ao Excluir em ${schema.titulo}`, err, {
+            tela: schema.titulo,
+            tabela: schema.tabela,
+            payload: registro
+          });
           return false;
         }
       }
-
     });
 
     if (!primeiraCargaConcluida && window.NexusBoot) {

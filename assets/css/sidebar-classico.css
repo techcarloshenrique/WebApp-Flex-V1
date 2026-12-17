@@ -1,0 +1,398 @@
+/* ==========================================================================
+   NEXUS ERP - SIDEBAR & TOPBAR CLÁSSICA (.NET WINFORMS / MENUBAR EXPLORER)
+   Ativo quando: <html data-ui-theme="classico">
+   ========================================================================== */
+
+:root[data-ui-theme="classico"] .nexus-nav-container {
+  background: var(--erp-surface-alt) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 1px solid var(--erp-border) !important;
+  box-shadow: none !important;
+  color: var(--erp-text) !important;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-header {
+  height: 54px !important;
+  padding: 0 12px !important;
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  color: var(--erp-text) !important;
+  font-size: 0.88rem !important;
+}
+
+:root[data-ui-theme="classico"] #btn-collapse-sidebar {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 0 !important;
+  background: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] #btn-collapse-sidebar:hover {
+  background: var(--erp-primary-soft) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-sidebar-search,
+:root[data-ui-theme="classico"] .nexus-nav-search,
+:root[data-ui-theme="classico"] .nexus-menu-search {
+  background: var(--erp-surface-alt) !important;
+  border-bottom: 1px solid var(--erp-gridline) !important;
+  padding: 6px !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-sidebar-search-box {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 25px !important;
+  padding: 0 8px !important;
+  background: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-sidebar-search-box svg {
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--erp-text-muted) !important;
+  flex-shrink: 0 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-sidebar-search-box:focus-within {
+  border-color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-container input[type="search"],
+:root[data-ui-theme="classico"] .nexus-nav-container input[type="text"],
+:root[data-ui-theme="classico"] .nexus-sidebar-search-input {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--erp-text) !important;
+  font-family: 'Segoe UI', Tahoma, sans-serif !important;
+  font-size: 12px !important;
+  padding: 0 !important;
+  outline: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-container input::placeholder {
+  color: var(--erp-text-muted) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-scroll {
+  background: var(--erp-surface) !important;
+  padding: 6px !important;
+  scrollbar-color: var(--erp-scroll-thumb) var(--erp-scroll-track) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-mod-title {
+  color: var(--erp-text-muted) !important;
+  font-size: 11px !important;
+  margin: 8px 6px 4px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-sep {
+  background: var(--erp-gridline) !important;
+  margin: 6px 4px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-link {
+  padding: 5px 8px !important;
+  margin-bottom: 2px !important;
+  border-radius: 0 !important;
+  border: 1px solid transparent !important;
+  color: var(--erp-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  transition: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-item-wrap > .nexus-nav-link {
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-color: var(--erp-border) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-link:hover {
+  background: var(--erp-hover) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-link.is-active,
+:root[data-ui-theme="classico"] .nexus-nav-item-wrap.is-open > .nexus-nav-link {
+  background: var(--erp-primary-soft) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-text) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-link__left {
+  gap: 8px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-icon {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 2px !important;
+  background: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  color: var(--erp-primary) !important;
+  box-shadow: none !important;
+  transition: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-icon svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-link.is-active .nexus-nav-icon,
+:root[data-ui-theme="classico"] .nexus-nav-item-wrap.is-open > .nexus-nav-link .nexus-nav-icon {
+  background: var(--erp-primary) !important;
+  border-color: var(--erp-primary) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+:root[data-ui-theme="classico"] .nexus-nav-badge {
+  border-radius: 2px !important;
+  background: var(--erp-primary) !important;
+  color: #ffffff !important;
+  font-size: 10.5px !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-arrow {
+  color: var(--erp-text-muted) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-item-wrap.is-open > .nexus-nav-link .nexus-nav-arrow {
+  color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu {
+  margin: 2px 0 6px 14px !important;
+  padding-left: 8px !important;
+  border-left: 1px dotted var(--erp-border) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link {
+  background: transparent !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link:hover {
+  background: var(--erp-hover) !important;
+  border-color: var(--erp-gridline) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link__left::before {
+  width: 5px !important;
+  height: 5px !important;
+  border-radius: 0 !important;
+  background: var(--erp-text-muted) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link:hover .nexus-nav-link__left::before {
+  background: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link.is-active {
+  background: var(--erp-selected-bg) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-text) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-submenu .nexus-nav-link.is-active .nexus-nav-link__left::before {
+  background: var(--erp-primary) !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-theme="classico"] .nexus-nav-bottom {
+  background: var(--erp-surface-alt) !important;
+  border-top: 1px solid var(--erp-border) !important;
+  padding: 6px !important;
+}
+
+/* MODO TOPBAR CLÁSSICO (.NET MENUSTRIP) */
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-container {
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  gap: 10px !important;
+  background: linear-gradient(180deg, var(--erp-header-grad-top) 0%, var(--erp-header-grad-bot) 100%) !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  position: relative !important;
+  z-index: 60 !important;
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-header {
+  height: 100% !important;
+  padding: 0 10px 0 0 !important;
+  background: transparent !important;
+  border-bottom: none !important;
+  border-right: 1px solid var(--erp-border) !important;
+  font-size: 12.5px !important;
+  white-space: nowrap !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-scroll {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+  padding: 0 !important;
+  gap: 4px !important;
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-mod-group,
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-mod-items {
+  display: flex !important;
+  align-items: center !important;
+  height: 100% !important;
+  gap: 2px !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-sep--horizontal {
+  width: 1px !important;
+  height: 18px !important;
+  margin: 0 6px !important;
+  background: var(--erp-border) !important;
+  flex-shrink: 0 !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 100% !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap > .nexus-nav-link {
+  height: 26px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  gap: 6px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap:hover > .nexus-nav-link,
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap.is-open > .nexus-nav-link {
+  background: var(--erp-hover) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap > .nexus-nav-link.is-active,
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap:has(.nexus-nav-link.is-active) > .nexus-nav-link {
+  background: var(--erp-primary-soft) !important;
+  border-color: var(--erp-primary) !important;
+  color: var(--erp-text) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap > .nexus-nav-link .nexus-nav-icon {
+  width: 18px !important;
+  height: 18px !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap > .nexus-nav-link .nexus-nav-arrow {
+  transform: rotate(90deg) !important;
+  font-size: 10px !important;
+  margin-left: 2px !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap > .nexus-submenu {
+  display: none !important;
+  position: absolute !important;
+  top: calc(100% - 1px) !important;
+  left: 0 !important;
+  min-width: 220px !important;
+  margin: 0 !important;
+  padding: 3px !important;
+  background: var(--erp-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.18) !important;
+  z-index: 120 !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap:hover > .nexus-submenu,
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-item-wrap:focus-within > .nexus-submenu {
+  display: block !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-item-wrap {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-item-wrap > .nexus-submenu {
+  top: -1px !important;
+  left: 100% !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-link {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 5px 10px !important;
+  margin: 1px 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  color: var(--erp-text) !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-link:hover {
+  background: var(--erp-hover) !important;
+  border-color: var(--erp-primary) !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-link.is-active {
+  background: var(--erp-selected-bg) !important;
+  border-color: var(--erp-primary) !important;
+  font-weight: 600 !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-submenu .nexus-nav-link .nexus-nav-arrow {
+  transform: none !important;
+}
+
+:root[data-ui-theme="classico"] body.layout-topbar .nexus-nav-bottom {
+  display: none !important;
+}
+/* Empurra o grupo inferior (Sair / Logout) para o extremo direito na Topbar */
+body.layout-topbar .nexus-mod-group--bottom {
+  margin-left: auto !important;
+  padding-left: 10px !important;
+  border-left: 1px solid var(--erp-border) !important;
+}

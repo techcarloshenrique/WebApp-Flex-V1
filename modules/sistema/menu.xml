@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ModuloCatalogo nome="Menus do Sistema">
+  <Entidades>
+    <Entidade id="sistema_menus"
+              label="Menus do Sistema"
+              tabela="sistema_menus"
+              chavePrimaria="id"
+              campoBuscaPrincipal="nome_arvore"
+              selectJoin="*, pai:grupo_superior(id, chave, nome_arvore)">
+
+      <Permissoes>
+        <Regra acao="excluir" condicao="upper($registro.origem) !== 'SISTEMA'" />
+      </Permissoes>
+
+      <Colunas>
+        <Coluna id="id" label="ID" tipo="number" visivel="true" somenteLeitura="true" />
+        <Coluna id="nome_arvore" label="Nome na Árvore" tipo="string" skeleton="text" largura="240px" visivel="true" filtravel="true" />
+        <Coluna id="ordem" label="Ordem" tipo="number" skeleton="short" largura="75px" valorPadrao="10" visivel="true" />
+        
+        <Coluna id="chave" label="Chave Única" tipo="string" skeleton="short" largura="160px" fixa="true" visivel="true" filtravel="true"
+                somenteLeituraCondicao="upper($registro.origem) === 'SISTEMA'" />
+        <Coluna id="nivel_arvore" label="Nível na Árvore" tipo="badge" skeleton="badge" largura="125px" fixa="true" valorPadrao="item" visivel="true" filtravel="true"
+                opcoes="grupo,item,separador" />
+        <Coluna id="origem" label="Origem" tipo="badge" skeleton="badge" largura="105px" somenteLeitura="true" valorPadrao="USUARIO" visivel="true" filtravel="true"
+                opcoes="SISTEMA,USUARIO" />
+        <Coluna id="posicao" label="Posição" tipo="badge" skeleton="badge" largura="100px" valorPadrao="top" visivel="true" filtravel="true"
+                opcoes="top,bottom" />
+        <Coluna id="grupo_superior" label="Grupo Superior" tipo="lookup" largura="170px" visivel="true" filtravel="true"
+                lookupEntidade="sistema_menus" lookupCampoExibicao="nome_arvore"
+                relacao="pai" campoDestino="nome_arvore" />
+
+        <Coluna id="subtitulo" label="Subtítulo" tipo="string" skeleton="text" largura="220px" visivel="true" filtravel="true" />
+        <Coluna id="rota" label="Rota (#)" tipo="string" skeleton="short" largura="165px" visivel="true" filtravel="true"
+                somenteLeituraCondicao="$registro.nivel_arvore === 'grupo' || $registro.nivel_arvore === 'separador'" />
+        <Coluna id="icone_svg" label="Ícone SVG" tipo="textarea" visivel="true" />
+        <Coluna id="ativo" label="Ativo" tipo="boolean" skeleton="badge" largura="80px" valorPadrao="true" visivel="true" filtravel="true" />
+      </Colunas>
+    </Entidade>
+  </Entidades>
+
+  <Telas>
+    <Tela id="menus_sistema"
+          entidade="sistema_menus"
+          titulo="Menus do Sistema"
+          modo="arvore"
+          colunaArvore="nome_arvore"
+          comportamento="inline"
+          filtros="true"
+          filtrosAberto="false"
+          toolbar="true" />
+
+  </Telas>
+</ModuloCatalogo>
